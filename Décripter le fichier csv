@@ -1,1 +1,12 @@
+typedef struct{       //structure représentant les différents info sur la victime
+  int year;
+  int collision_id;
+  int vehicule_id;
+  int location;
+  int user_type;
+  int severity;
+  int gender;
+  int birth_day;
+  int purpose;
+ } Victim;
 
