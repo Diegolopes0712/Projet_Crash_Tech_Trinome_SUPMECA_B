@@ -1,7 +1,14 @@
+#typedef <stdio.h>
+#typedef <stdlib.h>
+
+#DEFINE VEHICLE_ID_SIZE 10
+
+
+
 typedef struct{       //structure représentant les différents info sur la victime
   int year;
   int collision_id;
-  char vehicule_id[10];
+  char vehicule_id[VEHICLE_ID_SIZE];
   int location;
   int user_type;
   int severity;
@@ -12,6 +19,26 @@ typedef struct{       //structure représentant les différents info sur la vict
 
 
 
+
+int main(int argc, char *argv[]){       //premier test d'ouverture d'un fichier, puis de sa lecture 
+
+    FILE *f = fopen(argv[1], "r");
+    if(f == NULL){
+        printf("Erreur ouverture fichier %s\n", argv[1]);
+        return 1;
+    }
+
+    char ligne[200];
+    int i = 0;
+
+    while(fgets(ligne, sizeof(ligne), f) != NULL && i < 10){
+        printf("Ligne %d : %s", i, ligne);
+        i++;
+    }
+
+    fclose(f);
+    return 0;
+}
 
 
 
