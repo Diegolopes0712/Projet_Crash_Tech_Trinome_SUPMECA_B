@@ -31,6 +31,12 @@ int main(int argc, char *argv[]){       //premier test d'ouverture d'un fichier,
     char ligne[200];
     int i = 0;
 
+    if(fgets(ligne, sizeof(ligne), f) == NULL){       //verifie que le fichier n'est pas vide + saute la première ligne de texte
+        printf("Erreur : fichier vide\n");
+        fclose(f);
+        return 1;
+    }
+
     while(fgets(ligne, sizeof(ligne), f) != NULL && i < 10){
         printf("Ligne %d : %s", i, ligne);
         i++;
