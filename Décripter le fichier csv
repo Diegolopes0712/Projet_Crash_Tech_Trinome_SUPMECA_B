@@ -1,8 +1,9 @@
-#typedef <stdio.h>
-#typedef <stdlib.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-#DEFINE VEHICLE_ID_SIZE 10
-
+#define VEHICLE_ID_SIZE 16
+#define CATEGORIES "year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpose"
 
 
 typedef struct{       //structure représentant les différents info sur la victime
@@ -13,24 +14,29 @@ typedef struct{       //structure représentant les différents info sur la vict
   int user_type;
   int severity;
   int gender;
-  int birth_day;
+  int birth_year;
   int purpose;
  } Victim;
 
 
-int victim_age(Victim a){                                 //calcul de l'age au moment de l'accident 
-    if (a.birth_day == 0 || a.birth_day > a.year){
+int victim_age(Victim a){                                 //calcul l'age de la victime au moment de l'accident
+    if(a.birth_year == 0 || a.birth_year > a.year){
         return -1;
     }
-    int age = a.year - a.birth_day;
-    if (age > 120){
+    int age = a.year - a.birth_year;
+    if(age > 120){
         return -1;
     }
     return age;
 }
 
 
-int main(int argc, char *argv[]){       //premier test d'ouverture d'un fichier, puis de sa lecture 
+int main(int argc, char *argv[]){
+
+    if (argc != 2){
+        printf("Erreur, lancer avec : %s <fichier.csv>\n", argv[0]);
+        return 1;
+    }
 
     FILE *f = fopen(argv[1], "r");
     if(f == NULL){
@@ -41,19 +47,31 @@ int main(int argc, char *argv[]){       //premier test d'ouverture d'un fichier,
     char ligne[200];
     int i = 0;
 
-    if(fgets(ligne, sizeof(ligne), f) == NULL){       //verifie que le fichier n'est pas vide + saute la première ligne de texte
+    if(fgets(ligne, sizeof(ligne), f) == NULL){
         printf("Erreur : fichier vide\n");
         fclose(f);
         return 1;
     }
 
-   while (fgets(ligne, sizeof(ligne), f) != NULL && i < 10){
+    int len = strlen(ligne);
+    while(len > 0 && (ligne[len - 1] == '\n' || ligne[len - 1] == '\r' || ligne[len - 1] == ' ')){     // \r  pour fichier csv enregistré depuis windows
+        ligne[len - 1] = '\0';
+        len--;
+    }
+
+    if(strcmp(ligne, CATEGORIES) != 0){                     //verifie que la premiere ligne du fichier est bien les 9 catégories attendues 
+        printf("Erreur : en-tete du fichier invalide\n");
+        fclose(f);
+        return 1;
+    }
+
+    while(fgets(ligne, sizeof(ligne), f) != NULL && i < 10){
         
         char *colonnes[9];
         int nb_col = 1;
         colonnes[0] = ligne;
 
-        for(int j = 0; ligne[j] != '\0'; j++){                 //adapte les lignes pour utiliser la fonction fgets
+        for(int j = 0; ligne[j] != '\0'; j++){
             if(ligne[j] == '\n'){
                 ligne[j] = '\0';
             }
@@ -64,54 +82,60 @@ int main(int argc, char *argv[]){       //premier test d'ouverture d'un fichier,
             }
         }
 
-        if (nb_col == 9){                               //recupère les infos de la ligne pour les rentrer dans la structure victime
-          Victim a;
-          a.year = atoi(colonnes[0]);
-          a.collision_id = atoi(colonnes[1]);
+        if(nb_col == 9){                     //verif colonnes obligatoires sont non vide
+            if (colonnes[0][0] == '\0' || colonnes[1][0] == '\0' || colonnes[4][0] == '\0' || colonnes[5][0] == '\0'){
+                printf("Erreur : champ obligatoire manquant ligne %d\n", i + 2);
+                fclose(f);
+                return 1;
+            }
 
-          strncpy(a.vehicule_id, colonnes[2], VEHICLE_ID_SIZE - 1);
-          a.vehicule_id[VEHICLE_ID_SIZE - 1] = '\0';
+        Victim a;
+        a.year = atoi(colonnes[0]);
+        a.collision_id = atoi(colonnes[1]);
+
+        strncpy(a.vehicule_id, colonnes[2], VEHICLE_ID_SIZE - 1);
+        a.vehicule_id[VEHICLE_ID_SIZE - 1] = '\0';
         
-          a.location = atoi(colonnes[3]);
-          a.user_type = atoi(colonnes[4]);
-          a.severity = atoi(colonnes[5]);
-          a.gender = atoi(colonnes[6]);
-          a.birth_day = atoi(colonnes[7]);
-          a.purpose = atoi(colonnes[8]);
+        a.location = atoi(colonnes[3]);
+        a.user_type = atoi(colonnes[4]);
+        a.severity = atoi(colonnes[5]);
+        a.gender = atoi(colonnes[6]);
+        a.birth_year = atoi(colonnes[7]);
+        a.purpose = atoi(colonnes[8]);
 
-          if(a.location < 0){                        //met toutes les infos non renseignés ou aberrante à 0
-              a.location = 0;
-          }
-          if(a.user_type < 1 || a.user_type > 3){
-              a.user_type = 0;
-          }
-          if(a.severity < 1 || a.severity > 4){
-              a.severity = 0;
-          }
-          if(a.gender != 1 && a.gender != 2){
-              a.gender = 0;
-          }
-          if(a.birth_day < 1900 || a.birth_day > a.year){
-              a.birth_day = 0;
-          }
-          if(a.purpose < 0){
-              a.purpose = 0;
-          }
 
-          printf("Ligne %d : Annee: %d ; ID: %d ; Vehicule: %s ; Localisation : %d; User type : %d; Gravite: %d ; Genre  : %d; Naissance: %d; Purpose: %d\n",
-               i + 1, a.year, a.collision_id, a.vehicule_id, a.location, a.user_type, a.severity, a.gender, a.birth_day, a.purpose);
-          i++;
-      }
+        if(a.year < 2005 || a.year > 2028){                           //verification de l'année 
+            printf("Erreur : annee invalide ligne %d\n", i + 2);
+            fclose(f);
+            return 1;
+        }
+        if(a.location < 0){                        //met toutes les infos non renseignées ou aberrantes à 0
+            a.location = 0;
+        }
+        if(a.user_type < 1 || a.user_type > 3){
+            a.user_type = 0;
+        }
+        if(a.severity < 1 || a.severity > 4){
+            a.severity = 0;
+        }
+        if(a.gender != 1 && a.gender != 2){
+            a.gender = 0;
+        }
+        if(a.birth_year < 1900 || a.birth_year > a.year){
+            a.birth_year = 0;
+        }
+        if(a.purpose < 0){
+            a.purpose = 0;
+        }
+
+        printf("Ligne %d : Annee: %d ; ID: %d ; Vehicule: %s ; Localisation : %d; User type : %d; Gravite: %d ; Genre  : %d; Naissance: %d; Age: %d; Purpose: %d\n",
+                   i + 1, a.year, a.collision_id, a.vehicule_id, a.location, a.user_type, a.severity, a.gender, a.birth_year, victim_age(a), a.purpose);
+
+            i++;
+        }                    
     }    
 
     fclose(f);
+
     return 0;
 }
-
-
-
-
-
-
-
-
