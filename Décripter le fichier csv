@@ -16,7 +16,7 @@ typedef struct{       //structure représentant les différents info sur la vict
   uint8_t severity;
   uint8_t gender;
   uint8_t purpose;
-  char vehicule_id[VEHICLE_ID_SIZE];
+  char vehicle_id[VEHICLE_ID_SIZE];
 }Victim;
 
 
@@ -34,7 +34,7 @@ int victim_age(Victim a){                                 //calcul l'age de la v
 
 int main(int argc, char *argv[]){
 
-    if(argc != 2){                                                          //Verif ouverture fichier
+    if(argc != 2){
         printf("Erreur, lancer avec : %s <fichier.csv>\n", argv[0]);
         return 1;
     }
@@ -45,59 +45,59 @@ int main(int argc, char *argv[]){
         return 1;
     }
 
-    char ligne[200];
+    char line[200];
     int i = 0;
 
-    if(fgets(ligne, sizeof(ligne), f) == NULL){
+    if(fgets(line, sizeof(line), f) == NULL){
         printf("Erreur : fichier vide\n");
         fclose(f);
         return 1;
     }
 
-    int len = strlen(ligne);
-    while(len > 0 && (ligne[len - 1] == '\n' || ligne[len - 1] == '\r' || ligne[len - 1] == ' ')){     // \r  pour fichier csv enregistré depuis windows
-        ligne[len - 1] = '\0';
+    int len = strlen(line);
+    while(len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r' || line[len - 1] == ' ')){     // \r  pour fichier csv enregistré depuis windows
+        line[len - 1] = '\0';
         len--;
     }
 
-    if(strcmp(ligne, CATEGORIES) != 0){                     //verifie que la premiere ligne du fichier est bien les 9 catégories attendues 
+    if(strcmp(line, CATEGORIES) != 0){                     //verifie que la premiere ligne du fichier est bien les 9 catégories attendues 
         printf("Erreur : en-tete du fichier invalide\n");
         fclose(f);
         return 1;
     }
 
-    while(fgets(ligne, sizeof(ligne), f) != NULL){
+    while(fgets(line, sizeof(line), f) != NULL){
         
-        char *colonnes[9];
-        int nb_col = 1;
-        colonnes[0] = ligne;
+        char *columns[9];
+        int col_count = 1;
+        columns[0] = line;
 
-        for(int j = 0; ligne[j] != '\0'; j++){
-            if(ligne[j] == '\n' || ligne[j] == '\r'){
-                ligne[j] = '\0';
+        for(int j = 0; line[j] != '\0'; j++){
+            if(line[j] == '\n' || line[j] == '\r'){
+                line[j] = '\0';
             }
-            if(ligne[j] == ';' && nb_col < 9){
-                ligne[j] = '\0';
-                colonnes[nb_col] = &ligne[j + 1];
-                nb_col++;
+            if(line[j] == ';' && col_count < 9){
+                line[j] = '\0';
+                columns[col_count] = &line[j + 1];
+                col_count++;
             }
         }
 
-        if(nb_col == 9){                     //verif colonnes obligatoires sont non vide
-            if(colonnes[0][0] == '\0' || colonnes[1][0] == '\0' || colonnes[4][0] == '\0' || colonnes[5][0] == '\0'){
+        if(col_count == 9){                     //verif colonnes obligatoires sont non vide
+            if(columns[0][0] == '\0' || columns[1][0] == '\0' || columns[4][0] == '\0' || columns[5][0] == '\0'){
                 printf("Erreur : champ obligatoire manquant ligne %d\n", i + 2);
                 fclose(f);
                 return 1;
             }
 
             Victim a;
-            int tmp;   // variable signee temporaire car uint8_t et uint16_t ne peuvent pas stocker d'entier negatif
+            int tmp; // variable signee temporaire car uint8_t et uint16_t ne peuvent pas stocker d'entier negatif (ex: -1 dans le CSV)
 
-            a.year = atoi(colonnes[0]);
-            a.collision_id = atoll(colonnes[1]);
+            a.year = atoi(columns[0]);
+            a.collision_id = atoll(columns[1]);
 
-            strncpy(a.vehicule_id, colonnes[2], VEHICLE_ID_SIZE - 1);
-            a.vehicule_id[VEHICLE_ID_SIZE - 1] = '\0';
+            strncpy(a.vehicle_id, columns[2], VEHICLE_ID_SIZE - 1);
+            a.vehicle_id[VEHICLE_ID_SIZE - 1] = '\0';
 
             if(a.year < 2005 || a.year > 2028){                           //verification de l'année 
                 printf("Erreur : annee invalide ligne %d\n", i + 2);
@@ -105,15 +105,15 @@ int main(int argc, char *argv[]){
                 return 1;
             }
            
-            tmp = atoi(colonnes[3]);
-            if(tmp < 0){                        //met toutes les infos non renseignées ou aberrantes à 0, on 
+            tmp = atoi(columns[3]);
+            if(tmp < 0){                        //met toutes les infos non renseignées ou aberrantes à 0
                 a.location = 0;
             }
             else{
                 a.location = tmp;
             }
 
-            tmp = atoi(colonnes[4]);
+            tmp = atoi(columns[4]);
             if(tmp < 1 || tmp > 3){
                 a.user_type = 0;
             }
@@ -121,7 +121,7 @@ int main(int argc, char *argv[]){
                 a.user_type = tmp;
             }
 
-            tmp = atoi(colonnes[5]);
+            tmp = atoi(columns[5]);
             if(tmp < 1 || tmp > 4){
                 a.severity = 0;
             }
@@ -129,7 +129,7 @@ int main(int argc, char *argv[]){
                 a.severity = tmp;
             }
 
-            tmp = atoi(colonnes[6]);
+            tmp = atoi(columns[6]);
             if(tmp != 1 && tmp != 2){
                 a.gender = 0;
             }
@@ -137,7 +137,7 @@ int main(int argc, char *argv[]){
                 a.gender = tmp;
             }
 
-            tmp = atoi(colonnes[7]);
+            tmp = atoi(columns[7]);
             if(tmp < 1900 || tmp > a.year){
                 a.birth_year = 0;
             }
@@ -145,7 +145,7 @@ int main(int argc, char *argv[]){
                 a.birth_year = tmp;
             }
 
-            tmp = atoi(colonnes[8]);
+            tmp = atoi(columns[8]);
             if(tmp < 0){
                 a.purpose = 0;
             }
@@ -154,7 +154,7 @@ int main(int argc, char *argv[]){
             }
 
             printf("Ligne %d : Annee: %d ; ID: %llu ; Vehicule: %s ; Localisation : %d; User type : %d; Gravite: %d ; Genre  : %d; Naissance: %d; Age: %d; Purpose: %d\n",
-                   i + 1, a.year, a.collision_id, a.vehicule_id, a.location, a.user_type, a.severity, a.gender, a.birth_year, victim_age(a), a.purpose);
+                   i + 1, a.year, a.collision_id, a.vehicle_id, a.location, a.user_type, a.severity, a.gender, a.birth_year, victim_age(a), a.purpose);
 
             i++;
         }                    
