@@ -18,6 +18,16 @@ typedef struct{       //structure représentant les différents info sur la vict
  } Victim;
 
 
+int victim_age(Victim a){                                 //calcul de l'age au moment de l'accident 
+    if (a.birth_day == 0 || a.birth_day > a.year){
+        return -1;
+    }
+    int age = a.year - a.birth_day;
+    if (age > 120){
+        return -1;
+    }
+    return age;
+}
 
 
 int main(int argc, char *argv[]){       //premier test d'ouverture d'un fichier, puis de sa lecture 
