@@ -1,23 +1,8 @@
-#include <stdio.h>
+#include "csv_reader.h"
 #include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
 
-#define VEHICLE_ID_SIZE 16
 #define CATEGORIES "year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpose"
-
-
-typedef struct{       //structure représentant les différents info sur la victime
-  uint64_t collision_id;
-  uint16_t year;
-  uint16_t birth_year;
-  uint8_t location;
-  uint8_t user_type;
-  uint8_t severity;
-  uint8_t gender;
-  uint8_t purpose;
-  char vehicle_id[VEHICLE_ID_SIZE];
-}Victim;
 
 
 int victim_age(Victim a){                                 //calcul l'age de la victime au moment de l'accident
@@ -81,7 +66,7 @@ int read_next_victim(FILE *f, Victim *a){                  //lit la victime suiv
             }
         }
 
-        if(col_count == 9){                     //verif colonnes obligatoires sont non vide
+        if(col_count == 9){                                                                 //verif colonnes obligatoires sont non vide
             if(columns[0][0] == '\0' || columns[1][0] == '\0' || columns[4][0] == '\0' || columns[5][0] == '\0'){
                 printf("Erreur : champ obligatoire manquant\n");
                 return -1;
@@ -150,38 +135,6 @@ int read_next_victim(FILE *f, Victim *a){                  //lit la victime suiv
 
             return 1;
         }
-    }
-
-    return 0;
-}
-
-
-int main(int argc, char *argv[]){
-
-    if(argc != 2){
-        printf("Erreur, lancer avec : %s <fichier.csv>\n", argv[0]);
-        return 1;
-    }
-
-    FILE *f = open_csv(argv[1]);
-    if(f == NULL){
-        return 1;
-    }
-
-    Victim a;
-    int status;
-    int i = 0;
-
-    while((status = read_next_victim(f, &a)) == 1){
-        printf("Ligne %d : Annee: %d ; ID: %llu ; Vehicule: %s ; Localisation : %d; User type : %d; Gravite: %d ; Genre  : %d; Naissance: %d; Age: %d; Purpose: %d\n",
-               i + 1, a.year, a.collision_id, a.vehicle_id, a.location, a.user_type, a.severity, a.gender, a.birth_year, victim_age(a), a.purpose);
-        i++;
-    }
-
-    fclose(f);
-
-    if(status == -1){
-        return 1;
     }
 
     return 0;
