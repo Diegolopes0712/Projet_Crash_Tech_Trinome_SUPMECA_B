@@ -1,6 +1,7 @@
 #include<stdio.h>
 #include<stdlib.h>
 #include<string.h>
+#include<math.h>
 
 typedef struct Chainon {
         int age;
@@ -254,13 +255,256 @@ float ageMedian(Chainon* pliste){
       return -1.0;
 }
 
+int ageMoinsRepresente(Chainon* pliste){
+    if(pliste==NULL){
+      return -1;
+    }
+    Chainon* p1 = pliste;
+    int minVictimes = totalVictimes(p1);
+    int ageMin = p1->age;
+    p1=p1->suivant;
+    while(p1!=NULL){
+         if(totalVictimes(p1)<minVictimes){
+           minVictimes = totalVictimes(p1);
+           ageMin = p1->age;
+         }
+         p1=p1->suivant;
+    }
+    return ageMin;
+}
+
+int ageMinimum(Chainon* pliste){
+    if(pliste==NULL){
+      return -1;
+    }
+    return pliste->age;
+}
+
+int ageMaximum(Chainon* pliste){
+    if(pliste==NULL){
+      return -1;
+    }
+    Chainon* p1 = pliste;
+    while(p1->suivant!=NULL){
+         p1=p1->suivant;
+    }
+    return p1->age;
+}
+
+float ecartTypeAge(Chainon* pliste){
+      int total = totalVictimesListe(pliste);
+      float moyenne = ageMoyen(pliste);
+      if(total==0){
+        return -1.0;
+      }
+      Chainon* p1 = pliste;
+      float somme = 0.0;
+      while(p1!=NULL){
+           float ecart = moyenne - p1->age;
+           somme += (ecart*ecart)*totalVictimes(p1);
+           p1=p1->suivant;
+      }
+      float variance = somme/(float)total;
+      return sqrtf(variance);
+}
+
+int amplitudeAge(Chainon* pliste){
+    if(pliste==NULL){
+      return -1;
+    }
+    return ageMaximum(pliste) - ageMinimum(pliste);
+}
+int nombreAgesDistincts(Chainon* pliste){
+    if(pliste==NULL){
+      return 0;
+    }
+    Chainon* p1 = pliste;
+    int compteur = 0;
+    while(p1!=NULL){
+         compteur += 1;
+         p1=p1->suivant;
+    }
+    return compteur;
+}
+
+int totalHommesListe(Chainon* pliste){
+    Chainon* p1 = pliste;
+    int total = 0;
+    while(p1!=NULL){
+         total += totalHommes(p1);
+         p1=p1->suivant;
+    }
+    return total;
+}
+
+int totalFemmesListe(Chainon* pliste){
+    Chainon* p1 = pliste;
+    int total = 0;
+    while(p1!=NULL){
+         total += totalFemmes(p1);
+         p1=p1->suivant;
+    }
+    return total;
+}
+
+int totalConducteursListe(Chainon* pliste){
+    Chainon* p1 = pliste;
+    int total = 0;
+    while(p1!=NULL){
+         total += totalConducteurs(p1);
+         p1=p1->suivant;
+    }
+    return total;
+}
+
+int totalPassagersListe(Chainon* pliste){
+    Chainon* p1 = pliste;
+    int total = 0;
+    while(p1!=NULL){
+         total += totalPassagers(p1);
+         p1=p1->suivant;
+    }
+    return total;
+}
+
+int totalPietonsListe(Chainon* pliste){
+    Chainon* p1 = pliste;
+    int total = 0;
+    while(p1!=NULL){
+         total += totalPietons(p1);
+         p1=p1->suivant;
+    }
+    return total;
+}
+
+void afficherStatistiquesGlobales(Chainon* pliste){
+     int total = totalVictimesListe(pliste);
+     int hommes = totalHommesListe(pliste);
+     int femmes = totalFemmesListe(pliste);
+     int conducteurs = totalConducteursListe(pliste);
+     int passagers = totalPassagersListe(pliste);
+     int pietons = totalPietonsListe(pliste);
+     float pourcentageHommes = calculerPourcentage(hommes,total);
+     float pourcentageFemmes = calculerPourcentage(femmes,total);
+     float pourcentageConducteurs = calculerPourcentage(conducteurs,total);
+     float pourcentagePassagers = calculerPourcentage(passagers,total);
+     float pourcentagePietons = calculerPourcentage(pietons,total);
+     printf(" \n ========== STATISTIQUES GLOBALES ========== \n ");
+     printf(" \n Nombre total de victimes : %d \n ",total);
+     printf(" \n Repartition par sexe : \n ");
+     printf("Hommes : %d (%.2f %%) \n ",hommes,pourcentageHommes);
+     printf("Femmes : %d (%.2f %%) \n ",femmes,pourcentageFemmes);
+     printf(" \n Repartition par type d'usager : \n ");
+     printf("Conducteurs : %d (%.2f %%) \n ",conducteurs,pourcentageConducteurs);
+     printf("Passagers : %d (%.2f %%) \n ",passagers,pourcentagePassagers);
+     printf("Pietons : %d (%.2f %%) \n ",pietons,pourcentagePietons);
+     printf(" \n =========================================== \n ");
+}
+
+void afficherBilanAge(Chainon* pliste){
+     int total = totalVictimesListe(pliste);
+     int agesDistincts = nombreAgesDistincts(pliste);
+     int ageMin = ageMinimum(pliste);
+     int ageMax = ageMaximum(pliste);
+     int amplitude = amplitudeAge(pliste);
+     float moyenne = ageMoyen(pliste);
+     float mediane = ageMedian(pliste);
+     float ecartType = ecartTypeAge(pliste);
+     int ageplus = agePlusRepresente(pliste);
+     int agemoins = ageMoinsRepresente(pliste);
+     printf(" \n ============== BILAN AGE_DATA ============== \n ");
+     printf(" \n Nombre total de victimes : %d \n ",total);
+     printf("Nombre d'ages distincts : %d \n ",agesDistincts);
+     printf(" \n Age minimum : %d ans \n ",ageMin);
+     printf("Age maximum : %d ans \n ",ageMax);
+     printf("Amplitude des ages : %d ans \n ",amplitude);
+     printf(" \n Age moyen : %.2f ans \n ",moyenne);
+     printf("Age median : %.2f ans \n ",mediane);
+     printf("Ecart-Type : %.2f ans \n ",ecartType);
+     printf(" \n Age le plus represente : %d ans \n ",ageplus);
+     printf("Age le moins represente : %d ans \n ",agemoins);
+     printf(" \n ============================================= \n ");
+}
+
+void afficherPyramideAges(Chainon* pliste){
+     int total = totalVictimesListe(pliste);
+     if(total==0){
+       printf(" \n Aucune victime a analyser. \n ");
+       return;
+     }
+     Chainon* p1 =pliste;
+     printf(" \n ============== PYRAMIDE DES AGES ============== \n \n ");
+     while(p1!=NULL){
+          int victimes = totalVictimes(p1);
+          float pourcentageVictimes = calculerPourcentage(victimes,total);
+          int nombreBarres = pourcentageVictimes/5;
+          printf("%d ans | ",p1->age);
+          for(int i=0; i<nombreBarres;i++){
+             printf("#");
+          }
+          printf(" %.2f %% \n ",pourcentageVictimes);
+          p1=p1->suivant;
+     }
+     printf(" \n =============================================== \n ");
+}
+
+int totalVictimesFiltrees(Chainon* pliste, int gender, int user_type){
+    Chainon* p1 = pliste;
+    int total = 0;
+    while(p1!=NULL){
+         if(gender==0 && user_type==0){
+           total += totalVictimes(p1);
+         }
+         else if(gender==1 && user_type==0){
+           total += totalHommes(p1);
+         }
+         else if(gender==2 && user_type==0){
+           total += totalFemmes(p1);
+         }
+         else if(gender==0 && user_type==1){
+           total += totalConducteurs(p1);
+         }
+         else if(gender==0 && user_type==2){
+           total += totalPassagers(p1);
+         }
+         else if(gender==0 && user_type==3){
+           total += totalPietons(p1);
+         }
+         else if(gender==1 && user_type==1){
+           total += p1->hc;
+         }
+         else if(gender==1 && user_type==2){
+           total += p1->hp;
+         }
+         else if(gender==1 && user_type==3){
+           total += p1->hpt;
+         }
+         else if(gender==2 && user_type==1){
+           total += p1->fc;
+         }
+         else if(gender==2 && user_type==2){
+           total += p1->fp;
+         }
+         else if(gender==2 && user_type==3){
+           total += p1->fpt;
+         }
+         p1=p1->suivant;
+    }
+    return total;
+}
+
 int main(int argc, char* argv[]){
     Chainon* pliste = NULL;
     pliste = ajouterVictime(pliste, 40, 1, 1);
     pliste = ajouterVictime(pliste, 18, 2, 2);
     pliste = ajouterVictime(pliste, 25, 1, 3);
     pliste = ajouterVictime(pliste, 40, 2, 1);
-    printf(" \n Âge median : %.2f ans \n ",ageMedian(pliste));
+    printf("Toutes les victimes : %d\n", totalVictimesFiltrees(pliste, 0, 0));
+    printf("Hommes : %d\n", totalVictimesFiltrees(pliste, 1, 0));
+    printf("Femmes : %d\n", totalVictimesFiltrees(pliste, 2, 0));
+    printf("Conducteurs : %d\n", totalVictimesFiltrees(pliste, 0, 1));
+    printf("Femmes conductrices : %d\n", totalVictimesFiltrees(pliste, 2, 1));
+    printf("Femmes pietonnes : %d\n", totalVictimesFiltrees(pliste, 2, 3));
     LibererListe(pliste);
     pliste=NULL;
     return 0;
