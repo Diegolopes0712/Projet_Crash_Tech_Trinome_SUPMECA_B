@@ -21,3 +21,5 @@ typedef struct{       //structure représentant les différents info sur la vict
 int victim_age(Victim a);
 FILE *open_csv(const char *filepath);
 int read_next_victim(FILE *f, Victim *a);
+
+#endif
