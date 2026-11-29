@@ -3,8 +3,7 @@
 #include <stdint.h>
 #include "csv_reader.h"
 
-                                          //etat de la victime
-typedef enum{
+typedef enum{                      //etat de la victime
     UNHURT = 1,
     KILLED = 2,
     SERIOUS = 3,
