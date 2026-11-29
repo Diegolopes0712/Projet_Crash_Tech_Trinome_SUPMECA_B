@@ -8,7 +8,7 @@ typedef enum{
     UNHURT = 1,
     KILLED = 2,
     SERIOUS = 3,
-    LIGHT = 4
+    LIGHT = 4,
 }Severity;
 
                                         //pour liste chaînée qui stock les id d'accidents déjà vu
