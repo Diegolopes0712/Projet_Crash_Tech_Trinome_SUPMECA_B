@@ -8,12 +8,12 @@ typedef enum{                               //etat de la victime
     UNHURT = 1,
     KILLED = 2,
     SERIOUS = 3,
-    LIGHT = 4,
+    LIGHT = 4
 }Severity;
 
                                         
 typedef struct Chainon{             //pour liste chaînée qui stock les id d'accidents déjà vu
-    int collision_id;
+    uint64_t collision_id;
     struct Chainon *suivant;
 }Chainon;
 
@@ -53,7 +53,7 @@ void free_years(YearData years[], int nb_years){             //liberation de tou
 }
 
 
-int register_collision(YearData *year_data, int collision_id){
+int register_collision(YearData *year_data, uint64_t collision_id){
     int already_seen = 0;                           //sert à savoir si l'accident a déjà été comptabilisé pour cette année
     Chainon *courant = year_data->IDseen;
 
