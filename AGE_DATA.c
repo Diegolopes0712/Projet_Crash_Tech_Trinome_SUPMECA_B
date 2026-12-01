@@ -493,18 +493,148 @@ int totalVictimesFiltrees(Chainon* pliste, int gender, int user_type){
     return total;
 }
 
+void afficherPyramideFiltree(Chainon* pliste, int gender, int user_type){
+     int total = totalVictimesFiltrees(pliste,gender,user_type);
+     if(total==0){
+       printf(" \n Aucune victime ne correspond aux filtres selectionnes. \n "); return;
+     }
+     Chainon* p1 = pliste;
+     printf(" \n  ========== PYRAMIDE DES AGES FILTREE ========== \n ");
+     while(p1!=NULL){
+          int victimes = 0;
+          if(gender==0 && user_type==0){
+            victimes += totalVictimes(p1);
+          }
+          else if(gender==1 && user_type==0){
+            victimes += totalHommes(p1);
+          }
+          else if(gender==2 && user_type==0){
+            victimes += totalFemmes(p1);
+          }
+          else if(gender==0 && user_type==1){
+            victimes += totalConducteurs(p1);
+          }
+          else if(gender==0 && user_type==2){
+            victimes += totalPassagers(p1);
+          }
+          else if(gender==0 && user_type==3){
+            victimes += totalPietons(p1);
+          }
+          else if(gender==1 && user_type==1){
+            victimes += p1->hc;
+          }
+          else if(gender==1 && user_type==2){
+            victimes += p1->hp;
+          }
+          else if(gender==1 && user_type==3){
+            victimes += p1->hpt;
+          }
+          else if(gender==2 && user_type==1){
+            victimes += p1->fc;
+          }
+          else if(gender==2 && user_type==2){
+            victimes += p1->fp;
+          }
+          else if(gender==2 && user_type==3){
+            victimes += p1->fpt;
+          }
+          float pourcentageVictimes = calculerPourcentage(victimes,total);
+          int nombreBarres = pourcentageVictimes/5;
+          printf(" %d ans | ",p1->age);
+          for(int i=0;i<nombreBarres;i++){
+             printf("#");
+          }
+          printf(" %.2f %% \n ",pourcentageVictimes);
+          p1=p1->suivant;
+     }
+     printf(" =============================================== \n \n ");
+}
+
+void menuAgeData(Chainon* pliste){
+     int choix;
+     int gender;
+     int user_type;
+     do{
+       printf(" \n ========== AGE_DATA ========== \n ");
+       printf(" 1. Afficher les statistiques globales \n ");
+       printf(" 2. Afficher le bilan des ages \n ");
+       printf(" 3. Afficher la pyramide des ages \n ");
+       printf(" 4. Afficher les statistiques par genre et par age \n ");
+       printf(" 5. Afficher les statistiques par type d'usager et par age \n ");
+       printf(" 6. Afficher la pyramide des ages filtree \n ");
+       printf(" 0. Quitter \n ");
+       printf(" \n Votre choix : ");
+       scanf("%d",&choix);
+       if(scanf("%d",&choix) != 1){
+         int c;
+         c = getchar();
+         while(c!=EOF && c!='\n'){
+              c = getchar();
+              if(c==EOF){
+                return;
+              }
+              printf(" \n Mauvaise saisie ! \n ");
+              choix = -1;
+              continue;
+         }
+       }
+       switch(choix){
+             case 1: 
+                  afficherStatistiquesGlobales(pliste);
+                  break;
+             case 2:
+                  afficherBilanAge(pliste);
+                  break;
+             case 3:
+                  afficherPyramideAges(pliste);
+                  break;
+             case 4:
+                  afficherPourcentagesSexes(pliste);
+                  break;
+             case 5:
+                  afficherPourcentagesUsagers(pliste);
+                  break;
+             case 0:
+                  printf(" \n Fermeture du menu AGE_DATA \n ");
+                  break;
+             case 6:
+                  printf(" \n ========== SELECTION DU GENRE ========== \n ");
+                  printf(" 0. Tous les genres \n ");
+                  printf(" 1. Hommes \n ");
+                  printf(" 2. Femmes \n ");
+                  printf("  \n Votre choix : \n ");
+                  scanf("%d",&gender);
+                  printf(" \n ========== SELECTION DU TYPE D'USAGER ========== \n ");
+                  printf(" 0. Tous les usagers \n ");
+                  printf(" 1. Conducteurs \n ");
+                  printf(" 2. Passagers \n ");
+                  printf(" 3. Pietons \n ");
+                  printf("  \n Votre choix : \n ");
+                  scanf("%d",&user_type);
+                  if((gender<0 || gender>2) || (user_type<0 || user_type>3)){
+                  printf(" \n Filtres invalides. Veuillez reessayer. \n ");
+                  break;
+                  }
+                  afficherPyramideFiltree(pliste,gender,user_type);
+                  break;
+             default:
+                  printf(" \n Choix invalide. Veuillez reessayer. \n ");
+                  break;
+         
+       }while(choix!=0);
+
 int main(int argc, char* argv[]){
     Chainon* pliste = NULL;
     pliste = ajouterVictime(pliste, 40, 1, 1);
     pliste = ajouterVictime(pliste, 18, 2, 2);
     pliste = ajouterVictime(pliste, 25, 1, 3);
     pliste = ajouterVictime(pliste, 40, 2, 1);
-    printf("Toutes les victimes : %d\n", totalVictimesFiltrees(pliste, 0, 0));
-    printf("Hommes : %d\n", totalVictimesFiltrees(pliste, 1, 0));
-    printf("Femmes : %d\n", totalVictimesFiltrees(pliste, 2, 0));
-    printf("Conducteurs : %d\n", totalVictimesFiltrees(pliste, 0, 1));
-    printf("Femmes conductrices : %d\n", totalVictimesFiltrees(pliste, 2, 1));
-    printf("Femmes pietonnes : %d\n", totalVictimesFiltrees(pliste, 2, 3));
+    afficherPyramideFiltree(pliste,2,0);
+    afficherPyramideFiltree(pliste,0,0);
+    afficherPyramideFiltree(pliste,1,0);
+    afficherPyramideFiltree(pliste,0,1);
+    afficherPyramideFiltree(pliste,2,2);
+    afficherPyramideFiltree(pliste,2,3);
     LibererListe(pliste);
     pliste=NULL;
     return 0;
