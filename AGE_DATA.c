@@ -5,7 +5,7 @@
 #include<math.h> 
 #include<string.h>
 
-static int victimesFiltreesAge(Chainon* p, int gender, int user_type) {
+static int victimesFiltreesAge(Chainon* p, int gender, int user_type) { //Compter les victimes d'un âge selon les filtres.
     if (gender < 0 || gender > 2 || user_type < 0 || user_type > 3) {
        return 0;
     }
@@ -29,12 +29,12 @@ Chainon* creerChainon(int age) {
     return p;
 }
 
-Chainon* rechercherAge(Chainon* pliste, int age) {
+Chainon* rechercherAge(Chainon* pliste, int age) { //Rechercher un chainon correspondant à un âge donné.
     while (pliste != NULL && pliste->age != age) pliste = pliste->suivant;
     return pliste;
 }
 
-void mettreAJourStatistiques(Chainon* p, int gender, int user_type) {
+void mettreAJourStatistiques(Chainon* p, int gender, int user_type) { //Mettre à jour les statistiques d'un chainon.
     if (gender == 1) {
         if (user_type == 1) p->hc++;
         else if (user_type == 2) p->hp++;
@@ -48,6 +48,7 @@ void mettreAJourStatistiques(Chainon* p, int gender, int user_type) {
 
 Chainon* ajouterVictime(Chainon* pliste, int age, int gender, int user_type) {
     Chainon *precedent = NULL, *courant = pliste;
+    //Rechercher la position d insertion dans la liste triée.
     while (courant != NULL && courant->age < age) {
         precedent = courant;
         courant = courant->suivant;
@@ -56,6 +57,7 @@ Chainon* ajouterVictime(Chainon* pliste, int age, int gender, int user_type) {
         mettreAJourStatistiques(courant, gender, user_type);
         return pliste;
     }
+    //Creer un chainon uniquement si cet age est absent.
     Chainon* nouveau = creerChainon(age);
     if (nouveau == NULL) return pliste;
     mettreAJourStatistiques(nouveau, gender, user_type);
@@ -70,7 +72,7 @@ void afficherStatistiques(Chainon* pliste) {
         printf("%d ans : HC=%d HP=%d HPT=%d FC=%d FP=%d FPT=%d\n", p->age,p->hc,p->hp,p->hpt,p->fc,p->fp,p->fpt);
 }
 
-void libererListe(Chainon* pliste) {
+void libererListe(Chainon* pliste) { //Libérer toute la liste.
     while (pliste != NULL) {
         Chainon* suivant = pliste->suivant;
         free(pliste);
@@ -196,7 +198,7 @@ int ageMaximum(Chainon* pliste) {
     return pliste->age;
 }
 
-int amplitudeAge(Chainon* pliste) {
+int amplitudeAge(Chainon* pliste) { //Calcul de l'âge entre l'âge minimum et l'âge maximum.
     if (pliste == NULL) return -1;
     return ageMaximum(pliste) - ageMinimum(pliste);
 }
@@ -218,6 +220,7 @@ float ageMoyen(Chainon* pliste) {
 float ageMedian(Chainon* pliste) {
     int total = totalVictimesListe(pliste);
     if (total == 0) return -1.0f;
+    //Identifier la ou les positions centrales selon la parité.
     int position1 = 0, position2 = 0, position = 0;
     if (total % 2 == 0) {
         position1 = total / 2;
@@ -225,6 +228,7 @@ float ageMedian(Chainon* pliste) {
     } else {
         position = total / 2 + 1;
     }
+    //Parcourir les effectifs cumulés pour retrouver les âges centraux.
     int cumul = 0, age1 = -1, age2 = -1;
     for (Chainon* p = pliste; p != NULL; p = p->suivant) {
         cumul += totalVictimes(p);
@@ -287,12 +291,14 @@ int totalVictimesFiltrees(Chainon* pliste, int gender, int user_type) {
 void afficherPyramideFiltree(Chainon* pliste, int gender, int user_type) {
     int total = totalVictimesFiltrees(pliste, gender, user_type);
     if (total == 0) { printf("Aucune victime a analyser.\n"); return; }
+    //L'âge le plus représenté fixe la longueur maximale de 50 caractères.
     float pourcentageMax = calculerPourcentage(maximumVictimesFiltrees(pliste, gender, user_type), totalVictimesFiltrees(pliste, gender, user_type));
     float echelle = (float)pourcentageMax/50;
     printf("\n=== PYRAMIDE DES AGES (1 # = %.3f %%) ===\n",echelle);
     for (Chainon* p = pliste; p != NULL; p = p->suivant) {
         float pourcentageVictimes = calculerPourcentage(victimesFiltreesAge(p, gender, user_type), total);
         int nombreBarres = (pourcentageVictimes/pourcentageMax)*50;
+        //Garder une barre visible pour tout effectif non nul.
         if(victimesFiltreesAge(p,gender,user_type)>=1 && nombreBarres==0){
           nombreBarres = 1;
         }
@@ -330,7 +336,7 @@ void menuAgeData(Chainon* pliste) {
     } while (choix != 0);
 }
 
-Chainon* chargerAgeData(const char* filepath) {
+Chainon* chargerAgeData(const char* filepath) { //Lecture du fichier CSV et construction de la liste chainée.
     Chainon* pliste = NULL;
     FILE* f = open_csv(filepath);
     if (f == NULL) return NULL;
@@ -338,9 +344,11 @@ Chainon* chargerAgeData(const char* filepath) {
     int resultat;
     while ((resultat = read_next_victim(f, &a)) == 1) {
         int age = victim_age(a);
+        //Ne retenir que les victimes dont l'âge, le genre et le type sont valides.
         if (age >= 0 && (a.gender == 1 || a.gender == 2) && a.user_type >= 1 && a.user_type <= 3) {
             Chainon* ancien = rechercherAge(pliste, age);
             pliste = ajouterVictime(pliste, age, a.gender, a.user_type);
+            //Vérifier que la création d'un nouvel âge a réussi.
             if (ancien == NULL && rechercherAge(pliste, age) == NULL) {
                 printf("Erreur allocation memoire.\n");
                 libererListe(pliste); fclose(f); return NULL;
@@ -355,7 +363,7 @@ Chainon* chargerAgeData(const char* filepath) {
     return pliste;
 }
 
-int maximumVictimesFiltrees(Chainon* pliste, int gender, int user_type){
+int maximumVictimesFiltrees(Chainon* pliste, int gender, int user_type){ //Recherche du plus grand effectif d'un filtre selon les âges.
     int maxVictimes = 0;
     Chainon* p1 = pliste;
     int victimes = 0;

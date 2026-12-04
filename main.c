@@ -20,11 +20,7 @@ int main(int argc, char* argv[]){
         if(pliste==NULL){
           printf(" \n Impossible de charger les donnees AGE_DATA. \n ");
           return EXIT_FAILURE;
-        }if(argc != 3){
-    printf("\nNombre d'arguments incorrect !\n");
-    printf("Utilisation : ./crashTech MODE fichier.csv\n");
-    return EXIT_FAILURE;
-}
+        }
         menuAgeData(pliste);
         libererListe(pliste);
         pliste=NULL;
