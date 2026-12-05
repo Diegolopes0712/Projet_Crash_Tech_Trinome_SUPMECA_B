@@ -27,3 +27,160 @@ typedef struct Noeud{
     struct Noeud* gauche;
     struct Noeud* droite;
 }Noeud;                    //noeud d'un arbre avl
+
+
+
+
+
+
+
+int make_key(int year, int collision_id){
+    int k;
+    k = (year * 1000) + collision_id;
+    return k;
+}
+
+
+Noeud* creerArbre(int year, int collision_id){
+    Noeud* nouveau;
+    nouveau = malloc(sizeof(Noeud));
+    if(nouveau == NULL){
+        return NULL;
+    }
+    nouveau->key = make_key(year, collision_id);
+    nouveau->year = year;
+    nouveau->collision_id = collision_id;
+    nouveau->fe = 0;
+    nouveau->vehicles = NULL;
+    nouveau->gauche = NULL;
+    nouveau->droite = NULL;
+    return nouveau;
+}
+
+
+int hauteur(Noeud* a){
+    if(a == NULL){
+        return 0;
+    }
+
+    int hg = hauteur(a->gauche);
+    int hd = hauteur(a->droite);
+
+    if(hg > hd){
+        return 1 + hg;
+    }
+    else{
+        return 1 + hd;
+    }
+}
+
+
+void miseAJourFE(Noeud* a){
+    if(a != NULL){
+        a->fe = hauteur(a->gauche) - hauteur(a->droite);
+    }
+}
+
+
+Noeud* rotationDroite(Noeud* y){
+    Noeud* x;
+    Noeud* t;
+
+    x = y->gauche;
+    t = x->droite;
+
+    x->droite = y;
+    y->gauche = t;
+
+    miseAJourFE(y);
+    miseAJourFE(x);
+
+    return x;
+}
+
+
+Noeud* rotationGauche(Noeud* x){
+    Noeud* y;
+    Noeud* t;
+
+    y = x->droite;
+    t = y->gauche;
+
+    y->gauche = x;
+    x->droite = t;
+
+    miseAJourFE(x);
+    miseAJourFE(y);
+
+    return y;
+}
+
+
+Noeud* rotationGaucheDroite(Noeud* a){
+    a->gauche = rotationGauche(a->gauche);
+    return rotationDroite(a);
+}
+
+
+Noeud* rotationDroiteGauche(Noeud* a){
+    a->droite = rotationDroite(a->droite);
+    return rotationGauche(a);
+}
+
+
+Noeud* equilibrerAVL(Noeud* a){
+    if(a == NULL){
+        return NULL;
+    }
+    if(a->fe >= 2){
+        if(a->gauche->fe >= 0){
+            return rotationDroite(a);
+        }
+        else{
+            return rotationGaucheDroite(a);
+        }
+    }
+    if(a->fe <= -2){
+        if(a->droite->fe <= 0){
+            return rotationGauche(a);
+        }
+        else{
+            return rotationDroiteGauche(a);
+        }
+    }
+    return a;
+}
+
+Noeud* insertionAVL(Noeud* a, int year, int collision_id, int* h){
+    int key;
+    key = make_key(year, collision_id);
+
+    if(a == NULL){
+        *h = 1;
+        return creerArbre(year, collision_id);
+    }
+    else if(key < a->key){
+        a->gauche = insertionAVL(a->gauche, year, collision_id, h);
+        *h = -(*h);
+    }
+    else if(key > a->key){
+        a->droite = insertionAVL(a->droite, year, collision_id, h);
+    }
+    else{
+        *h = 0;
+        return a;
+    }
+
+    if(*h != 0){
+        a->fe = a->fe + *h;
+        a = equilibrerAVL(a);
+        if(a->fe == 0){
+            *h = 0;
+        }
+        else{
+            *h = 1;
+        }
+    }
+
+    return a;
+}
