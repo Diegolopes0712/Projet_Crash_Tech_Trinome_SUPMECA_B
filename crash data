@@ -1,1 +1,29 @@
+#include <stdint.h>
 
+
+typedef struct VictimChainon{
+    int user_type;             //type d'usager
+    int gender;                //genre
+    int age;                   //age
+    int severity;              //type blessure
+    struct VictimChaino* suivant;  
+}VictimChainon;                    //chainon d'une victime
+
+
+typedef struct VehicleChainon{
+    char vehicle_id[16];                  //identifiant du véhicule
+    int purpose;                        //lieu
+    VictimChainon* victims;             // liste chainée de victime
+    struct VehicleChainon* suivant;
+}VehicleChainon;                      //chainon d'un véhicule
+
+
+typedef struct Noeud{
+    int key;                      //year + collision_id
+    int year;                       
+    int collision_id;
+    int fe;                      //facteur d'équilibre
+    VehicleChainon* vehicles; 
+    struct Noeud* gauche;
+    struct Noeud* droite;
+}Noeud;                    //noeud d'un arbre avl
