@@ -184,3 +184,23 @@ Noeud* insertionAVL(Noeud* a, int year, int collision_id, int* h){
 
     return a;
 }
+
+
+
+Noeud* rechercheAVL(Noeud* a, int year, int collision_id){
+    int key;
+    key = make_key(year, collision_id);
+
+    if(a == NULL){
+        return NULL;
+    }
+    if(key < a->key){
+        return rechercheAVL(a->gauche, year, collision_id);
+    }
+    else if(key > a->key){
+        return rechercheAVL(a->droite, year, collision_id);
+    }
+    else{
+        return a;
+    }
+}
