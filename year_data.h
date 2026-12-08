@@ -36,5 +36,7 @@ int register_collision(YearData *year_data, uint64_t collision_id);
 void update_severity(YearData *year_data, int severity);
 void year_menu(YearData years[], int nb_years);
 int year_data(FILE *file);
+int year_choice2_value(YearData a, int choice2);
+void bonus_year_data(YearData years[], int nb_years);
 
 #endif
