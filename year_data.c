@@ -129,3 +129,87 @@ int year_data(FILE *file){
 
     return 0;
 }
+
+//Partie Bonus de year_data
+
+int year_choice2_value(YearData a, int choice2){      //renvoie le paramètre que l'on cherche en fonction du choix fais
+    if(choice2 == 1){
+      return a.accidents;
+    }
+    else if(choice2 == 2){
+      return a.killed;
+    }
+    else if(choice2 == 3){
+      return a.serious + a.light;
+    }
+    return 0;
+}
+
+void bonus_year_data(YearData years[], int nb_years){
+    int choice = 0;
+    int choice2 = 0;
+
+    printf("Meilleure / Pire annee\n");
+    printf("( 1 = meilleur, 2 = pire, 3 = les deux ) :\n");
+    
+    while(choice < 1 || choice > 3){                                // tant qu'une valeur valide n'est pas rentré on arrete pas
+      printf("Votre choix ( 1 a 3 ) :");
+      
+      if(scanf("%d", &choice) != 1){
+        int c;
+        while((c = getchar()) != '\n' && c != EOF){}
+        printf("Saisie invalide.\n");
+        choice = 0;
+      }
+      
+      else if(choice < 1 || choice > 3){
+        printf("Choix invalide.\n");
+      }
+    }
+
+    printf("Critère : 1 = accidents, 2 = morts, 3 = blesses) ");
+    
+    while(choice2 < 1 || choice2 > 3){                //tant qu'une valeur valide n'est pas rentré on arrete pas
+      printf("Votre choix ( 1 a 3 ) :");
+      if(scanf("%d", &choice2) != 1){
+        int c;
+        while((c = getchar()) != '\n' && c != EOF){}
+        printf("Saisie invalide.\n");
+        choice2 = 0;
+      }
+
+      else if(choice2 < 1 || choice2 > 3){
+        printf("Critere invalide.\n");
+      }
+    }
+
+    int best_idx = 0;
+    int worst_idx = 0;
+    int calculbest = 0;
+    int calculworst = 0;
+    int best_val = year_choice2_value(years[0], choice2);   //initialise min et max avec la premiere annee
+    int worst_val = best_val;
+
+    for(int i = 1; i < nb_years; i++){                        //parcourt toutes les annees pour trouver min et max
+        int val = year_choice2_value(years[i], choice2);
+        if(val < best_val){
+            best_val = val;
+            best_idx = i;
+        }
+        if(val > worst_val){
+            worst_val = val;
+            worst_idx = i;
+        }
+    }
+    
+    calculbest = START_YEAR + best_idx;                //convertie  l'indice en annee reelle
+    calculworst = START_YEAR + worst_idx;
+    
+
+    if(choice == 1 || choice == 3){
+        printf("Meilleure annee : %d avec %d \n", calculbest, best_val);
+    }
+    if(choice == 2 || choice == 3){
+        printf("Pire annee : %d avec %d \n", calculworst, worst_val);
+    }
+}
