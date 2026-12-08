@@ -140,13 +140,16 @@ Noeud* insertionAVL(Noeud* a, int year, uint64_t collision_id, int* h){         
         *h = 1;
         return creerArbre(year, collision_id);
     }
+        
     else if(key < a->key){
-        a->gauche = insertionAVL(a->gauche, year, collision_id, h);
-        *h = -(*h);
+    a->gauche = insertionAVL(a->gauche, year, collision_id, h);    // gauche fe augmente
     }
+        
     else if(key > a->key){
-        a->droite = insertionAVL(a->droite, year, collision_id, h);
+    a->droite = insertionAVL(a->droite, year, collision_id, h);  // droite fe diminue
+    *h = -(*h);         
     }
+        
     else{
         *h = 0;
         return a;
