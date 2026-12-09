@@ -3,7 +3,7 @@
 #include "year_data.h"
 #include "csv_reader.h"
 
-void init_years(YearData years[], int nb_years){             //initialisation du tableau de structures pour toutes les années
+void init_years(YearData years[], int nb_years){             // initialisation du tableau de structures pour toutes les annees
     for(int i = 0; i < nb_years; i++){
         years[i].accidents = 0;
         years[i].unhurt = 0;
@@ -14,46 +14,78 @@ void init_years(YearData years[], int nb_years){             //initialisation du
     }
 }
 
-void free_years(YearData years[], int nb_years){             //liberation de tous les chainons de chaque annee
+void free_id_tree(Node* root){                                // liberation recursive de l'ABR d'identifiants d'une annee
+    if(root == NULL){
+        return;
+    }
+    free_id_tree(root->left);
+    free_id_tree(root->right);
+    free(root);
+}
+
+void free_years(YearData years[], int nb_years){             // liberation de l'ABR d'identifiants de chaque annee
     for(int i = 0; i < nb_years; i++){
-        Chainon *noeud = years[i].IDseen;
-        while(noeud != NULL){
-            Chainon *tmp = noeud->suivant;
-            free(noeud);
-            noeud = tmp;
-        }
+        free_id_tree(years[i].IDseen);
         years[i].IDseen = NULL;
     }
 }
 
-int register_collision(YearData *year_data, uint64_t collision_id){
-    int already_seen = 0;                           //sert à savoir si l'accident a déjà été comptabilisé pour cette année
-    Chainon *courant = year_data->IDseen;
+Node* create_id_node(uint64_t collision_id){                   // cree un nouveau noeud pour l'ABR des collision_id
+    Node* new_node;
 
-    while(courant != NULL){
-        if(courant->collision_id == collision_id){
-            already_seen = 1;
+    new_node = malloc(sizeof(Node));
+    if(new_node == NULL){
+        return NULL;
+    }
+    new_node->collision_id = collision_id;
+    new_node->left = NULL;
+    new_node->right = NULL;
+    return new_node;
+}
+
+Node* insert_id_abr(Node* root, uint64_t collision_id, int* is_new, int* error){
+    if(root == NULL){
+        Node* new_node;
+
+        new_node = create_id_node(collision_id);
+        if(new_node == NULL){
+            *error = 1;
+            return NULL;
         }
-        courant = courant->suivant;
+        *is_new = 1;
+        return new_node;
     }
 
-    //accident pas encore vu -> on l'ajoute à la liste chaînée et on incrémente le compteur d'accidents
-    if(already_seen == 0){
-        Chainon *nouveau = malloc(sizeof(Chainon));
-        if(nouveau == NULL){
-            return -1;
-        }
+    if(collision_id < root->collision_id){
+        root->left = insert_id_abr(root->left, collision_id, is_new, error);
+    }
+    else if(collision_id > root->collision_id){
+        root->right = insert_id_abr(root->right, collision_id, is_new, error);
+    }
+    else{
+        *is_new = 0;                                          // deja present dans l'ABR -> pas de nouvel accident
+    }
 
-        nouveau->collision_id = collision_id;
-        nouveau->suivant = year_data->IDseen;
-        year_data->IDseen = nouveau;
+    return root;
+}
+
+int register_collision(YearData* year_data, uint64_t collision_id){
+    int is_new = 0;
+    int error = 0;
+
+    year_data->IDseen = insert_id_abr(year_data->IDseen, collision_id, &is_new, &error);
+    if(error != 0){
+        return -1;
+    }
+
+    if(is_new == 1){
         year_data->accidents++;
     }
 
     return 0;
 }
 
-void update_severity(YearData *year_data, int severity){            //mise a jour du compteur de gravite correspondant a la victime
+void update_severity(YearData* year_data, int severity){            // mise a jour du compteur de gravite correspondant a la victime
     if(severity == UNHURT){
         year_data->unhurt++;
     }
@@ -69,24 +101,38 @@ void update_severity(YearData *year_data, int severity){            //mise a jou
 }
 
 void year_menu(YearData years[], int nb_years){
-    int chosen_year = -1;
-    while(chosen_year != 0){       //menu pour interroger plusieurs annees (0 pour quitter)
-        printf("\nEntrez une annee entre 2005 et 2024 (0 pour quitter) : ");
+    int chosen_year;
+
+    chosen_year = -1;
+    while(chosen_year != 0){                                        // menu : annee entre 2005 et 2024, 1 pour le bonus, 0 pour quitter
+        printf("\nEntrez une annee entre %d et %d (1 pour meilleure/pire annee, 0 pour quitter) : ", START_YEAR, END_YEAR);
 
         if(scanf("%d", &chosen_year) != 1){
             int c;
-            while((c = getchar()) != '\n' && c != EOF){}     //vide le reste de la ligne en cas de saisie invalide
-            printf("Saisie invalide.\n");
-            chosen_year = -1;
+
+            while((c = getchar()) != '\n' && c != EOF){             // vide le reste de la ligne en cas de saisie invalide
+            }
+            if(c == EOF){
+                chosen_year = 0;
+            }
+            else{
+                printf("Saisie invalide.\n");
+                chosen_year = -1;
+            }
         }
         else if(chosen_year == 0){
             printf("Fin de la consultation \n");
         }
+        else if(chosen_year == 1){
+            bonus_year_data(years, nb_years);
+        }
         else if(chosen_year < START_YEAR || chosen_year > END_YEAR){
-            printf("Veuillez saisir une annee comprise entre 2005 et 2024.\n");
+            printf("Veuillez saisir une annee comprise entre %d et %d (1 pour le bonus, 0 pour quitter).\n", START_YEAR, END_YEAR);
         }
         else{
-            int idx = chosen_year - START_YEAR;
+            int idx;
+
+            idx = chosen_year - START_YEAR;
             if(idx >= 0 && idx < nb_years){
                 printf("Annee %d -> accidents: %d , indemnes: %d , tues: %d , graves: %d , legers: %d\n", chosen_year, years[idx].accidents, years[idx].unhurt, years[idx].killed, years[idx].serious, years[idx].light);
             }
@@ -94,21 +140,122 @@ void year_menu(YearData years[], int nb_years){
     }
 }
 
-int year_data(FILE *file){
+// Partie Bonus de year_data
+
+int year_choice2_value(YearData a, int choice2){      // renvoie le parametre que l'on cherche en fonction du choix fait
+    if(choice2 == 1){
+        return a.accidents;
+    }
+    else if(choice2 == 2){
+        return a.killed;
+    }
+    else if(choice2 == 3){
+        return a.serious + a.light;
+    }
+    return 0;
+}
+
+void bonus_year_data(YearData years[], int nb_years){
+    int best_idx;
+    int worst_idx;
+    int best_year;
+    int worst_year;
+    int best_val;
+    int worst_val;
+    int i;
+
+    int choice = 0;
+    int choice2 = 0;
+
+    printf("\nMeilleure / Pire annee\n");
+    printf("( 1 = meilleur, 2 = pire, 3 = les deux ) :\n");
+
+    while(choice < 1 || choice > 3){                                // tant qu'une valeur valide n'est pas rentree on n'arrete pas
+        printf("Votre choix ( 1 a 3 ) : ");
+
+        if(scanf("%d", &choice) != 1){
+            int c;
+            while((c = getchar()) != '\n' && c != EOF){
+            }
+            if(c == EOF){
+                return;
+            }
+            printf("Saisie invalide.\n");
+            choice = 0;
+        }
+        else if(choice < 1 || choice > 3){
+            printf("Choix invalide.\n");
+        }
+    }
+
+    printf("Critere : 1 = accidents, 2 = morts, 3 = blesses\n");
+
+    while(choice2 < 1 || choice2 > 3){                              // tant qu'une valeur valide n'est pas rentree on n'arrete pas
+        printf("Votre choix ( 1 a 3 ) : ");
+        if(scanf("%d", &choice2) != 1){
+            int c;
+
+            while((c = getchar()) != '\n' && c != EOF){
+            }
+            if(c == EOF){
+                return;
+            }
+            printf("Saisie invalide.\n");
+            choice2 = 0;
+        }
+        else if(choice2 < 1 || choice2 > 3){
+            printf("Critere invalide.\n");
+        }
+    }
+
+    best_idx = 0;
+    worst_idx = 0;
+    best_year = 0;
+    worst_year = 0;
+    best_val = year_choice2_value(years[0], choice2);           // initialise min et max avec la premiere annee
+    worst_val = best_val;
+
+    for(i = 1; i < nb_years; i++){                              // parcourt toutes les annees pour trouver min et max
+        int val;
+
+        val = year_choice2_value(years[i], choice2);
+        if(val < best_val){
+            best_val = val;
+            best_idx = i;
+        }
+        if(val > worst_val){
+            worst_val = val;
+            worst_idx = i;
+        }
+    }
+
+    best_year = START_YEAR + best_idx;                          // convertit l'indice en annee reelle
+    worst_year = START_YEAR + worst_idx;
+
+    if(choice == 1 || choice == 3){
+        printf("Meilleure annee : %d avec %d \n", best_year, best_val);
+    }
+    if(choice == 2 || choice == 3){
+        printf("Pire annee : %d avec %d \n", worst_year, worst_val);
+    }
+}
+
+int year_data(FILE* file){
+    YearData years[NB_YEARS];
+    Victim a;
+    int read_status;
+
     if(file == NULL){
         return 1;
     }
 
-    YearData years[NB_YEARS];
     init_years(years, NB_YEARS);
 
-    Victim a;
-    int read_status;
-
-    while((read_status = read_next_victim(file, &a)) == 1){        //lit victime du fichier CSV tant qu'il n'y a pas d'erreur
+    while((read_status = read_next_victim(file, &a)) == 1){         // lit victime du fichier CSV tant qu'il n'y a pas d'erreur
         if(a.year >= START_YEAR && a.year <= END_YEAR){
+            int index;
 
-            int index = a.year - START_YEAR;
+            index = a.year - START_YEAR;
 
             if(register_collision(&years[index], a.collision_id) != 0){
                 free_years(years, NB_YEARS);
@@ -119,97 +266,13 @@ int year_data(FILE *file){
         }
     }
 
-    if(read_status == -1){                         //erreur de lecture du fichier CSV
+    if(read_status == -1){                                          // erreur de lecture du fichier CSV
         free_years(years, NB_YEARS);
         return 1;
     }
 
-    year_menu(years, NB_YEARS);
+    year_menu(years, NB_YEARS);                                     // permet de consulter une annee, le bonus (1) ou quitter (0)
     free_years(years, NB_YEARS);
 
     return 0;
-}
-
-//Partie Bonus de year_data
-
-int year_choice2_value(YearData a, int choice2){      //renvoie le paramètre que l'on cherche en fonction du choix fais
-    if(choice2 == 1){
-      return a.accidents;
-    }
-    else if(choice2 == 2){
-      return a.killed;
-    }
-    else if(choice2 == 3){
-      return a.serious + a.light;
-    }
-    return 0;
-}
-
-void bonus_year_data(YearData years[], int nb_years){
-    int choice = 0;
-    int choice2 = 0;
-
-    printf("Meilleure / Pire annee\n");
-    printf("( 1 = meilleur, 2 = pire, 3 = les deux ) :\n");
-    
-    while(choice < 1 || choice > 3){                                // tant qu'une valeur valide n'est pas rentré on arrete pas
-      printf("Votre choix ( 1 a 3 ) :");
-      
-      if(scanf("%d", &choice) != 1){
-        int c;
-        while((c = getchar()) != '\n' && c != EOF){}
-        printf("Saisie invalide.\n");
-        choice = 0;
-      }
-      
-      else if(choice < 1 || choice > 3){
-        printf("Choix invalide.\n");
-      }
-    }
-
-    printf("Critère : 1 = accidents, 2 = morts, 3 = blesses) ");
-    
-    while(choice2 < 1 || choice2 > 3){                //tant qu'une valeur valide n'est pas rentré on arrete pas
-      printf("Votre choix ( 1 a 3 ) :");
-      if(scanf("%d", &choice2) != 1){
-        int c;
-        while((c = getchar()) != '\n' && c != EOF){}
-        printf("Saisie invalide.\n");
-        choice2 = 0;
-      }
-
-      else if(choice2 < 1 || choice2 > 3){
-        printf("Critere invalide.\n");
-      }
-    }
-
-    int best_idx = 0;
-    int worst_idx = 0;
-    int calculbest = 0;
-    int calculworst = 0;
-    int best_val = year_choice2_value(years[0], choice2);   //initialise min et max avec la premiere annee
-    int worst_val = best_val;
-
-    for(int i = 1; i < nb_years; i++){                        //parcourt toutes les annees pour trouver min et max
-        int val = year_choice2_value(years[i], choice2);
-        if(val < best_val){
-            best_val = val;
-            best_idx = i;
-        }
-        if(val > worst_val){
-            worst_val = val;
-            worst_idx = i;
-        }
-    }
-    
-    calculbest = START_YEAR + best_idx;                //convertie  l'indice en annee reelle
-    calculworst = START_YEAR + worst_idx;
-    
-
-    if(choice == 1 || choice == 3){
-        printf("Meilleure annee : %d avec %d \n", calculbest, best_val);
-    }
-    if(choice == 2 || choice == 3){
-        printf("Pire annee : %d avec %d \n", calculworst, worst_val);
-    }
 }
