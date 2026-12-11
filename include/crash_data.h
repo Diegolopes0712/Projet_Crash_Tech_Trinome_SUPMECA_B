@@ -5,51 +5,51 @@
 #include <stdint.h>
 #include "csv_reader.h"
 
-typedef struct VictimChainon{
+typedef struct VictimNode{
     int user_type;             //type d'usager
     int gender;                //genre
     int age;                   //age
     int severity;              //type blessure
-    struct VictimChainon* suivant;  
-}VictimChainon;                    //chainon d'une victime
+    struct VictimNode* next;  
+}VictimNode;                    //chainon d'une victime
 
 
-typedef struct VehicleChainon{
+typedef struct VehicleNode{
     char vehicle_id[16];                  //identifiant du véhicule
     int purpose;                        //lieu
-    VictimChainon* victims;             // liste chainée de victime
-    struct VehicleChainon* suivant;
-}VehicleChainon;                      //chainon d'un véhicule
+    VictimNode* victims;             // liste chainée de victime
+    struct VehicleNode* next;
+}VehicleNode;                      //chainon d'un véhicule
 
 
-typedef struct Noeud{
+typedef struct Node{
     uint64_t key;                 //year + collision_id
     int year;                       
     uint64_t collision_id;
-    int fe;                      //facteur d'équilibre
-    VehicleChainon* vehicles; 
-    struct Noeud* gauche;
-    struct Noeud* droite;
-}Noeud;                    //noeud d'un arbre avl
+    int bf;                      //facteur d'équilibre
+    VehicleNode* vehicles; 
+    struct Node* left;
+    struct Node* right;
+}Node;                    //noeud d'un arbre avl
 
 uint64_t make_key(int year, uint64_t collision_id);
-Noeud* creerArbre(int year, uint64_t collision_id);
-int hauteur(Noeud* a);
-void miseAJourFE(Noeud* a);
-Noeud* rotationDroite(Noeud* y);
-Noeud* rotationGauche(Noeud* x);
-Noeud* rotationGaucheDroite(Noeud* a);
-Noeud* rotationDroiteGauche(Noeud* a);
-Noeud* equilibrerAVL(Noeud* a);
-Noeud* insertionAVL(Noeud* a, int year, uint64_t collision_id, int* h);
-Noeud* rechercheAVL(Noeud* a, int year, uint64_t collision_id);
-VehicleChainon* AddVehicle(Noeud* a, char* vehicle_id, int purpose);
-void addVictimToVehicle(VehicleChainon* a, int user_type, int gender, int age, int severity);
-void afficherAccident(Noeud* a);
-void consulterAccident(Noeud* racine);
-void libererVictimes(VictimChainon* vic);
-void libererVehicules(VehicleChainon* v);
-void libererArbre(Noeud* a);
-Noeud* crash_data(FILE* file, Noeud* racine, int* h);
+Node* createTree(int year, uint64_t collision_id);
+int height(Node* node);
+void updateBF(Node* node);
+Node* rotateRight(Node* y);
+Node* rotateLeft(Node* x);
+Node* rotateLeftRight(Node* node);
+Node* rotateRightLeft(Node* node);
+Node* balanceAVL(Node* node);
+Node* insertAVL(Node* node, int year, uint64_t collision_id, int* h);
+Node* searchAVL(Node* node, int year, uint64_t collision_id);
+VehicleNode* AddVehicle(Node* node, char* vehicle_id, int purpose);
+void addVictimToVehicle(VehicleNode* vehicle, int user_type, int gender, int age, int severity);
+void displayCrash(Node* crash);
+void lookupCrash(Node* root);
+void freeVictims(VictimNode* victims);
+void freeVehicles(VehicleNode* vehicles);
+void freeTree(Node* node);
+Node* crash_data(FILE* file, Node* root, int* h);
 
 #endif
