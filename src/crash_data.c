@@ -15,153 +15,153 @@ uint64_t make_key(int year, uint64_t collision_id){  //calcul la clef unique d'u
 }
 
 
-Noeud* creerArbre(int year, uint64_t collision_id){   //cree larbre a partir de la clef 
-    Noeud* nouveau;
-    nouveau = malloc(sizeof(Noeud));
-    if(nouveau == NULL){
+Node* createTree(int year, uint64_t collision_id){   //cree larbre a partir de la clef 
+    Node* new_node;
+    new_node = malloc(sizeof(Node));
+    if(new_node == NULL){
         return NULL;
     }
-    nouveau->key = make_key(year, collision_id);
-    nouveau->year = year;
-    nouveau->collision_id = collision_id;
-    nouveau->fe = 0;
-    nouveau->vehicles = NULL;
-    nouveau->gauche = NULL;
-    nouveau->droite = NULL;
-    return nouveau;
+    new_node->key = make_key(year, collision_id);
+    new_node->year = year;
+    new_node->collision_id = collision_id;
+    new_node->bf = 0;
+    new_node->vehicles = NULL;
+    new_node->left = NULL;
+    new_node->right = NULL;
+    return new_node;
 }
 
-int hauteur(Noeud* a){    //calcul la hauteur d'un noeud
-    int hg;
-    int hd;
-    if(a == NULL){
+int height(Node* node){    //calcul la hauteur d'un noeud
+    int lh;
+    int rh;
+    if(node == NULL){
         return 0;
     }
-    hg = hauteur(a->gauche);
-    hd = hauteur(a->droite);
-    if(hg > hd){
-        return 1 + hg;
+    lh = height(node->left);
+    rh = height(node->right);
+    if(lh > rh){
+        return 1 + lh;
     }
     else{
-        return 1 + hd;
+        return 1 + rh;
     }
 }
 
-void miseAJourFE(Noeud* a){     //met a jour le facteur d'équilibre d'un noeud
-    if(a != NULL){
-        a->fe = hauteur(a->gauche) - hauteur(a->droite);
+void updateBF(Node* node){     //met a jour le facteur d'équilibre d'un noeud
+    if(node != NULL){
+        node->bf = height(node->left) - height(node->right);
     }
 }
 
-Noeud* rotationDroite(Noeud* y){  //rotation a droite si desequilibre gauche
-    Noeud* x;
-    Noeud* t;
+Node* rotateRight(Node* y){  //rotation a droite si desequilibre gauche
+    Node* x;
+    Node* t;
 
-    if(y == NULL || y->gauche == NULL){
+    if(y == NULL || y->left == NULL){
         return y;
     }
 
-    x = y->gauche;
-    t = x->droite;
+    x = y->left;
+    t = x->right;
 
-    x->droite = y;
-    y->gauche = t;
+    x->right = y;
+    y->left = t;
 
-    miseAJourFE(y);
-    miseAJourFE(x);
+    updateBF(y);
+    updateBF(x);
 
     return x;
 }
 
-Noeud* rotationGauche(Noeud* x){   //rotation a gauche si desiquilibre a droite
-    Noeud* y;
-    Noeud* t;
+Node* rotateLeft(Node* x){   //rotation a gauche si desiquilibre a droite
+    Node* y;
+    Node* t;
 
-    if(x == NULL || x->droite == NULL){
+    if(x == NULL || x->right == NULL){
         return x;
     }
 
-    y = x->droite;
-    t = y->gauche;
+    y = x->right;
+    t = y->left;
 
-    y->gauche = x;
-    x->droite = t;
+    y->left = x;
+    x->right = t;
 
-    miseAJourFE(x);
-    miseAJourFE(y);
+    updateBF(x);
+    updateBF(y);
 
     return y;
 }
 
-Noeud* rotationGaucheDroite(Noeud* a){       //double rotation droite si desequilibre a gauche du fils droit
-    if(a == NULL || a->gauche == NULL){
-        return a;
+Node* rotateLeftRight(Node* node){       //double rotation droite si desequilibre a gauche du fils droit
+    if(node == NULL || node->left == NULL){
+        return node;
     }
-    a->gauche = rotationGauche(a->gauche);
-    return rotationDroite(a);
+    node->left = rotateLeft(node->left);
+    return rotateRight(node);
 }
 
-Noeud* rotationDroiteGauche(Noeud* a){     //double rotation gauche si déséquilibre a droite du fils gauche
-    if(a == NULL || a->droite == NULL){
-        return a;
+Node* rotateRightLeft(Node* node){     //double rotation gauche si déséquilibre a droite du fils gauche
+    if(node == NULL || node->right == NULL){
+        return node;
     }
-    a->droite = rotationDroite(a->droite);
-    return rotationGauche(a);
+    node->right = rotateRight(node->right);
+    return rotateLeft(node);
 }
 
-Noeud* equilibrerAVL(Noeud* a){      //equilibre l'avl a partir des rotations
-    if(a == NULL){
+Node* balanceAVL(Node* node){      //equilibre l'avl a partir des rotations
+    if(node == NULL){
         return NULL;
     }
-    if(a->fe >= 2 && a->gauche != NULL){
-        if(a->gauche->fe >= 0){
-            return rotationDroite(a);
+    if(node->bf >= 2 && node->left != NULL){
+        if(node->left->bf >= 0){
+            return rotateRight(node);
         }
         else{
-            return rotationGaucheDroite(a);
+            return rotateLeftRight(node);
         }
     }
-    if(a->fe <= -2 && a->droite != NULL){
-        if(a->droite->fe <= 0){
-            return rotationGauche(a);
+    if(node->bf <= -2 && node->right != NULL){
+        if(node->right->bf <= 0){
+            return rotateLeft(node);
         }
         else{
-            return rotationDroiteGauche(a);
+            return rotateRightLeft(node);
         }
     }
-    return a;
+    return node;
 }
 
-Noeud* insertionAVL(Noeud* a, int year, uint64_t collision_id, int* h){          //insert un noeud dans l'avl
+Node* insertAVL(Node* node, int year, uint64_t collision_id, int* h){          //insert un noeud dans l'avl
     uint64_t key;
     key = make_key(year, collision_id);
 
-    if(a == NULL){
+    if(node == NULL){
         *h = 1;
-        return creerArbre(year, collision_id);
+        return createTree(year, collision_id);
     }
         
-    else if(key < a->key){
-    a->gauche = insertionAVL(a->gauche, year, collision_id, h);    // gauche fe augmente
+    else if(key < node->key){
+    node->left = insertAVL(node->left, year, collision_id, h);    // gauche fe augmente
     }
         
-    else if(key > a->key){
-    a->droite = insertionAVL(a->droite, year, collision_id, h);  // droite fe diminue
+    else if(key > node->key){
+    node->right = insertAVL(node->right, year, collision_id, h);  // droite fe diminue
     *h = -(*h);         
     }
         
     else{
         *h = 0;
-        return a;
+        return node;
     }
 
     if(*h != 0){
-        a->fe = a->fe + *h;
-        if(a->fe >= 2 || a->fe <= -2){
-            a = equilibrerAVL(a);
+        node->bf = node->bf + *h;
+        if(node->bf >= 2 || node->bf <= -2){
+            node = balanceAVL(node);
             *h = 0;
         }
-        else if(a->fe == 0){
+        else if(node->bf == 0){
             *h = 0;
         }
         else{
@@ -169,113 +169,113 @@ Noeud* insertionAVL(Noeud* a, int year, uint64_t collision_id, int* h){         
         }
     }
 
-    return a;
+    return node;
 }
 
-Noeud* rechercheAVL(Noeud* a, int year, uint64_t collision_id){       //cherche une clé dans un avl
+Node* searchAVL(Node* node, int year, uint64_t collision_id){       //cherche une clé dans un avl
     uint64_t key;
     key = make_key(year, collision_id);
 
-    if(a == NULL){
+    if(node == NULL){
         return NULL;
     }
-    if(key < a->key){
-        return rechercheAVL(a->gauche, year, collision_id);
+    if(key < node->key){
+        return searchAVL(node->left, year, collision_id);
     }
-    else if(key > a->key){
-        return rechercheAVL(a->droite, year, collision_id);
+    else if(key > node->key){
+        return searchAVL(node->right, year, collision_id);
     }
     else{
-        return a;
+        return node;
     }
 }
 
 
-VehicleChainon* AddVehicle(Noeud* a, char* vehicle_id, int purpose){    //cherche un véhicule dans l'accident, ou l'ajoute en début de liste
-    VehicleChainon* p;
-    VehicleChainon* nouveau;
+VehicleNode* AddVehicle(Node* node, char* vehicle_id, int purpose){    //cherche un véhicule dans l'accident, ou l'ajoute en début de liste
+    VehicleNode* curr;
+    VehicleNode* new_vehicle;
 
-    if(a == NULL){
+    if(node == NULL){
         return NULL;
     }
 
-    p = a->vehicles;
-    while(p != NULL){
-        if(strcmp(p->vehicle_id, vehicle_id) == 0){
-            return p;
+    curr = node->vehicles;
+    while(curr != NULL){
+        if(strcmp(curr->vehicle_id, vehicle_id) == 0){
+            return curr;
         }
-        p = p->suivant;
+        curr = curr->next;
     }
 
-    nouveau = malloc(sizeof(VehicleChainon));
-    if(nouveau == NULL){
+    new_vehicle = malloc(sizeof(VehicleNode));
+    if(new_vehicle == NULL){
         return NULL;
     }
 
-    strcpy(nouveau->vehicle_id, vehicle_id);
-    nouveau->purpose = purpose;
-    nouveau->victims = NULL;
-    nouveau->suivant = a->vehicles;
-    a->vehicles = nouveau;
+    strcpy(new_vehicle->vehicle_id, vehicle_id);
+    new_vehicle->purpose = purpose;
+    new_vehicle->victims = NULL;
+    new_vehicle->next = node->vehicles;
+    node->vehicles = new_vehicle;
 
-    return nouveau;
+    return new_vehicle;
 }
 
-void addVictimToVehicle(VehicleChainon* a, int user_type, int gender, int age, int severity){    //ajoute une victime en tete de la liste des victimes du véhicule
-    VictimChainon* nouveau;
+void addVictimToVehicle(VehicleNode* vehicle, int user_type, int gender, int age, int severity){    //ajoute une victime en tete de la liste des victimes du véhicule
+    VictimNode* new_victim;
 
-    if(a == NULL){
+    if(vehicle == NULL){
         return;
     }
 
-    nouveau = malloc(sizeof(VictimChainon));
-    if(nouveau == NULL){
+    new_victim = malloc(sizeof(VictimNode));
+    if(new_victim == NULL){
         return;
     }
 
-    nouveau->user_type = user_type;
-    nouveau->gender = gender;
-    nouveau->age = age;
-    nouveau->severity = severity;
-    nouveau->suivant = a->victims;
-    a->victims = nouveau;
+    new_victim->user_type = user_type;
+    new_victim->gender = gender;
+    new_victim->age = age;
+    new_victim->severity = severity;
+    new_victim->next = vehicle->victims;
+    vehicle->victims = new_victim;
 }
 
-void afficherAccident(Noeud* a){      //affiche tout les véhicules avec leurs victimes d'un accident
-    VehicleChainon* v;
-    VictimChainon* vic;
+void displayCrash(Node* crash){      //affiche tout les véhicules avec leurs victimes d'un accident
+    VehicleNode* veh;
+    VictimNode* vic;
 
-    if(a == NULL){
+    if(crash == NULL){
         printf("Accident non trouve.\n");
         return;
     }
 
-    printf("Accident %d (id: %llu) \n", a->year, (unsigned long long)a->collision_id);
+    printf("Accident %d (id: %llu) \n", crash->year, (unsigned long long)crash->collision_id);
 
-    v = a->vehicles;
-    if(v == NULL){
+    veh = crash->vehicles;
+    if(veh == NULL){
         printf("Aucun vehicule.\n");
         return;
     }
 
-    while(v != NULL){
-        printf("Vehicule %s (purpose: %d)\n", v->vehicle_id, v->purpose);
+    while(veh != NULL){
+        printf("Vehicule %s (purpose: %d)\n", veh->vehicle_id, veh->purpose);
 
-        vic = v->victims;
+        vic = veh->victims;
         while(vic != NULL){
             printf("  Victime -> type : %d, genre: %d, age: %d, gravite: %d\n", vic->user_type, vic->gender, vic->age, vic->severity);
-            vic = vic->suivant;
+            vic = vic->next;
         }
 
-        v = v->suivant;
+        veh = veh->next;
     }
 }
 
-void consulterAccident(Noeud* racine){    // demande annee et id puis affiche la fiche de l'accident
+void lookupCrash(Node* root){    // demande annee et id puis affiche la fiche de l'accident
     int year;
     unsigned long long temp_id;
     uint64_t collision_id;
-    Noeud* trouve;
+    Node* found;
 
     printf("Entrez l'annee de l'accident : \n ");
     if(scanf("%d", &year) != 1){
@@ -296,73 +296,73 @@ void consulterAccident(Noeud* racine){    // demande annee et id puis affiche la
     }
     collision_id = temp_id;
 
-    trouve = rechercheAVL(racine, year, collision_id);
-    afficherAccident(trouve);
+    found = searchAVL(root, year, collision_id);
+    displayCrash(found);
 }
 
 
-void libererVictimes(VictimChainon* vic){    // libere la liste des victimes d'un vehicule
-    VictimChainon* tmp;
+void freeVictims(VictimNode* victims){    // libere la liste des victimes d'un vehicule
+    VictimNode* tmp;
 
-    while(vic != NULL){
-        tmp = vic;
-        vic = vic->suivant;
+    while(victims != NULL){
+        tmp = victims;
+        victims = victims->next;
         free(tmp);
     }
 }
 
-void libererVehicules(VehicleChainon* v){    // libere tous les vehicules et leurs victimes
-    VehicleChainon* tmp;
+void freeVehicles(VehicleNode* vehicles){    // libere tous les vehicules et leurs victimes
+    VehicleNode* tmp;
 
-    while(v != NULL){
-        tmp = v;
-        v = v->suivant;
-        libererVictimes(tmp->victims);
+    while(vehicles != NULL){
+        tmp = vehicles;
+        vehicles = vehicles->next;
+        freeVictims(tmp->victims);
         free(tmp);
     }
 }
 
-void libererArbre(Noeud* a){    // libere recursivement l'arbre AVL et ses donnees
-    if(a == NULL){
+void freeTree(Node* node){    // libere recursivement l'arbre AVL et ses donnees
+    if(node == NULL){
         return;
     }
 
-    libererArbre(a->gauche);
-    libererArbre(a->droite);
-    libererVehicules(a->vehicles);
-    free(a);
+    freeTree(node->left);
+    freeTree(node->right);
+    freeVehicles(node->vehicles);
+    free(node);
 }
 
 
-Noeud* crash_data(FILE* file, Noeud* racine, int* h){
+Node* crash_data(FILE* file, Node* root, int* h){
     Victim v;
-    int statut;
+    int status;
     int age;
-    Noeud* crash;
-    VehicleChainon* a;
+    Node* crash;
+    VehicleNode* veh;
 
     if(file == NULL){
-        return racine;
+        return root;
     }
 
-    statut = read_next_victim(file, &v);
-    while(statut == 1){
+    status = read_next_victim(file, &v);
+    while(status == 1){
         age = victim_age(v);
 
-        racine = insertionAVL(racine, v.year, v.collision_id, h);
-        crash = rechercheAVL(racine, v.year, v.collision_id);
+        root = insertAVL(root, v.year, v.collision_id, h);
+        crash = searchAVL(root, v.year, v.collision_id);
 
         if(crash != NULL){
-            a = AddVehicle(crash, v.vehicle_id, v.purpose);
-            addVictimToVehicle(a, v.user_type, v.gender, age, v.severity);
+            veh = AddVehicle(crash, v.vehicle_id, v.purpose);
+            addVictimToVehicle(veh, v.user_type, v.gender, age, v.severity);
         }
 
-        statut = read_next_victim(file, &v);
+        status = read_next_victim(file, &v);
     }
 
-    if(statut == -1){
+    if(status == -1){
         printf("Erreur de lecture dans le fichier CSV \n");
     }
 
-    return racine;
+    return root;
 }
