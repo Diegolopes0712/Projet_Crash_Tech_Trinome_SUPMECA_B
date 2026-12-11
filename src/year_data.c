@@ -3,7 +3,7 @@
 #include "year_data.h"
 #include "csv_reader.h"
 
-void init_years(YearData years[], int nb_years){             // initialisation du tableau de structures pour toutes les annees
+void init_years(YearData years[], int nb_years){             //initialisation du tableau de structures pour toutes les annees
     for(int i = 0; i < nb_years; i++){
         years[i].accidents = 0;
         years[i].unhurt = 0;
@@ -14,7 +14,7 @@ void init_years(YearData years[], int nb_years){             // initialisation d
     }
 }
 
-void free_id_tree(Node* root){                                // liberation recursive de l'ABR d'identifiants d'une annee
+static void free_id_tree(IdNode* root){                       //liberation recursive de l'AVL d'identifiants d'une annee
     if(root == NULL){
         return;
     }
@@ -23,57 +23,177 @@ void free_id_tree(Node* root){                                // liberation recu
     free(root);
 }
 
-void free_years(YearData years[], int nb_years){             // liberation de l'ABR d'identifiants de chaque annee
+void free_years(YearData years[], int nb_years){             //liberation de l'AVL d'identifiants de chaque annee
     for(int i = 0; i < nb_years; i++){
         free_id_tree(years[i].IDseen);
         years[i].IDseen = NULL;
     }
 }
 
-Node* create_id_node(uint64_t collision_id){                   // cree un nouveau noeud pour l'ABR des collision_id
-    Node* new_node;
+static IdNode* create_id_node(uint64_t collision_id){          //cree un nouveau noeud pour l'AVL des collision_id
+    IdNode* new_node;
 
-    new_node = malloc(sizeof(Node));
+    new_node = malloc(sizeof(IdNode));
     if(new_node == NULL){
         return NULL;
     }
     new_node->collision_id = collision_id;
+    new_node->bf = 0;
     new_node->left = NULL;
     new_node->right = NULL;
     return new_node;
 }
 
-Node* insert_id_abr(Node* root, uint64_t collision_id, int* is_new, int* error){
-    if(root == NULL){
-        Node* new_node;
+static int id_height(IdNode* node){                            //calcule la hauteur d'un noeud
+    if(node == NULL){
+        return 0;
+    }
+    int lh = id_height(node->left);
+    int rh = id_height(node->right);
+    if(lh > rh){
+        return 1 + lh;
+    }
+    else{
+        return 1 + rh;
+    }
+}
+
+static void id_update_bf(IdNode* node){                        //met a jour le facteur d'equilibre d'un noeud
+    if(node != NULL){
+        node->bf = id_height(node->left) - id_height(node->right);
+    }
+}
+
+static IdNode* id_rotate_right(IdNode* y){                     //rotation a droite si desequilibre a gauche
+    IdNode* x;
+    IdNode* t;
+
+    if(y == NULL || y->left == NULL){
+        return y;
+    }
+
+    x = y->left;
+    t = x->right;
+
+    x->right = y;
+    y->left = t;
+
+    id_update_bf(y);
+    id_update_bf(x);
+
+    return x;
+}
+
+static IdNode* id_rotate_left(IdNode* x){                      //rotation a gauche si desequilibre a droite
+    IdNode* y;
+    IdNode* t;
+
+    if(x == NULL || x->right == NULL){
+        return x;
+    }
+
+    y = x->right;
+    t = y->left;
+
+    y->left = x;
+    x->right = t;
+
+    id_update_bf(x);
+    id_update_bf(y);
+
+    return y;
+}
+
+static IdNode* id_rotate_left_right(IdNode* node){             //double rotation : fils gauche penche a droite
+    if(node == NULL || node->left == NULL){
+        return node;
+    }
+    node->left = id_rotate_left(node->left);
+    return id_rotate_right(node);
+}
+
+static IdNode* id_rotate_right_left(IdNode* node){             //double rotation : fils droit penche a gauche
+    if(node == NULL || node->right == NULL){
+        return node;
+    }
+    node->right = id_rotate_right(node->right);
+    return id_rotate_left(node);
+}
+
+static IdNode* id_balance(IdNode* node){                       //reequilibre le noeud avec les rotations
+    if(node == NULL){
+        return NULL;
+    }
+    if(node->bf >= 2 && node->left != NULL){
+        if(node->left->bf >= 0){
+            return id_rotate_right(node);
+        }
+        else{
+            return id_rotate_left_right(node);
+        }
+    }
+    if(node->bf <= -2 && node->right != NULL){
+        if(node->right->bf <= 0){
+            return id_rotate_left(node);
+        }
+        else{
+            return id_rotate_right_left(node);
+        }
+    }
+    return node;
+}
+
+static IdNode* insert_id_avl(IdNode* node, uint64_t collision_id, int* h, int* is_new, int* error){    //insert noeud dans avl
+    if(node == NULL){
+        IdNode* new_node;
 
         new_node = create_id_node(collision_id);
         if(new_node == NULL){
-            *error = 1;
+            *error = 1;                                     //1 si malloc marche pas 
+            *h = 0;
             return NULL;
         }
-        *is_new = 1;
+        *is_new = 1;                                              //1 si pas dans dans l'arbre, 0 si deja dedans
+        *h = 1;
         return new_node;
     }
 
-    if(collision_id < root->collision_id){
-        root->left = insert_id_abr(root->left, collision_id, is_new, error);
+    if(collision_id < node->collision_id){
+        node->left = insert_id_avl(node->left, collision_id, h, is_new, error);     //gauche : bf augmente
     }
-    else if(collision_id > root->collision_id){
-        root->right = insert_id_abr(root->right, collision_id, is_new, error);
+    else if(collision_id > node->collision_id){
+        node->right = insert_id_avl(node->right, collision_id, h, is_new, error);   //droite : bf diminue
+        *h = -(*h);
     }
     else{
-        *is_new = 0;                                          // deja present dans l'ABR -> pas de nouvel accident
+        *is_new = 0;                                                                //deja present
+        *h = 0;
+        return node;
     }
 
-    return root;
+    if(*h != 0){
+        node->bf = node->bf + *h;
+        if(node->bf >= 2 || node->bf <= -2){
+            node = id_balance(node);
+            *h = 0;
+        }
+        else if(node->bf == 0){
+            *h = 0;
+        }
+        else{
+            *h = 1;
+        }
+    }
+
+    return node;
 }
 
 int register_collision(YearData* year_data, uint64_t collision_id){
+    int h = 0;
     int is_new = 0;
     int error = 0;
 
-    year_data->IDseen = insert_id_abr(year_data->IDseen, collision_id, &is_new, &error);
+    year_data->IDseen = insert_id_avl(year_data->IDseen, collision_id, &h, &is_new, &error);
     if(error != 0){
         return -1;
     }
@@ -85,7 +205,7 @@ int register_collision(YearData* year_data, uint64_t collision_id){
     return 0;
 }
 
-void update_severity(YearData* year_data, int severity){            // mise a jour du compteur de gravite correspondant a la victime
+void update_severity(YearData* year_data, int severity){            //mise a jour du compteur de gravite correspondant a la victime
     if(severity == UNHURT){
         year_data->unhurt++;
     }
@@ -104,13 +224,13 @@ void year_menu(YearData years[], int nb_years){
     int chosen_year;
 
     chosen_year = -1;
-    while(chosen_year != 0){                                        // menu : annee entre 2005 et 2024, 1 pour le bonus, 0 pour quitter
+    while(chosen_year != 0){                                        //menu : annee entre 2005 et 2024, 1 pour le bonus, 0 pour quitter
         printf("\nEntrez une annee entre %d et %d (1 pour meilleure/pire annee, 0 pour quitter) : ", START_YEAR, END_YEAR);
 
         if(scanf("%d", &chosen_year) != 1){
             int c;
 
-            while((c = getchar()) != '\n' && c != EOF){             // vide le reste de la ligne en cas de saisie invalide
+            while((c = getchar()) != '\n' && c != EOF){             //vide le reste de la ligne en cas de saisie invalide
             }
             if(c == EOF){
                 chosen_year = 0;
@@ -140,9 +260,9 @@ void year_menu(YearData years[], int nb_years){
     }
 }
 
-// Partie Bonus de year_data
+//Partie Bonus de year_data
 
-int year_choice2_value(YearData a, int choice2){      // renvoie le parametre que l'on cherche en fonction du choix fait
+int year_choice2_value(YearData a, int choice2){      //renvoie le parametre que l'on cherche en fonction du choix fait
     if(choice2 == 1){
         return a.accidents;
     }
@@ -170,7 +290,7 @@ void bonus_year_data(YearData years[], int nb_years){
     printf("\nMeilleure / Pire annee\n");
     printf("( 1 = meilleur, 2 = pire, 3 = les deux ) :\n");
 
-    while(choice < 1 || choice > 3){                                // tant qu'une valeur valide n'est pas rentree on n'arrete pas
+    while(choice < 1 || choice > 3){                                //tant qu'une valeur valide n'est pas rentree on n'arrete pas
         printf("Votre choix ( 1 a 3 ) : ");
 
         if(scanf("%d", &choice) != 1){
@@ -190,7 +310,7 @@ void bonus_year_data(YearData years[], int nb_years){
 
     printf("Critere : 1 = accidents, 2 = morts, 3 = blesses\n");
 
-    while(choice2 < 1 || choice2 > 3){                              // tant qu'une valeur valide n'est pas rentree on n'arrete pas
+    while(choice2 < 1 || choice2 > 3){                              //tant qu'une valeur valide n'est pas rentree on n'arrete pas
         printf("Votre choix ( 1 a 3 ) : ");
         if(scanf("%d", &choice2) != 1){
             int c;
@@ -212,10 +332,10 @@ void bonus_year_data(YearData years[], int nb_years){
     worst_idx = 0;
     best_year = 0;
     worst_year = 0;
-    best_val = year_choice2_value(years[0], choice2);           // initialise min et max avec la premiere annee
+    best_val = year_choice2_value(years[0], choice2);           //initialise min et max avec la premiere annee
     worst_val = best_val;
 
-    for(i = 1; i < nb_years; i++){                              // parcourt toutes les annees pour trouver min et max
+    for(i = 1; i < nb_years; i++){                              //parcourt toutes les annees pour trouver min et max
         int val;
 
         val = year_choice2_value(years[i], choice2);
@@ -229,7 +349,7 @@ void bonus_year_data(YearData years[], int nb_years){
         }
     }
 
-    best_year = START_YEAR + best_idx;                          // convertit l'indice en annee reelle
+    best_year = START_YEAR + best_idx;                          //convertit l'indice en annee reelle
     worst_year = START_YEAR + worst_idx;
 
     if(choice == 1 || choice == 3){
@@ -251,13 +371,14 @@ int year_data(FILE* file){
 
     init_years(years, NB_YEARS);
 
-    while((read_status = read_next_victim(file, &a)) == 1){         // lit victime du fichier CSV tant qu'il n'y a pas d'erreur
+    while((read_status = read_next_victim(file, &a)) == 1){         //lit victime du fichier CSV tant qu'il n'y a pas d'erreur
         if(a.year >= START_YEAR && a.year <= END_YEAR){
             int index;
 
             index = a.year - START_YEAR;
 
             if(register_collision(&years[index], a.collision_id) != 0){
+                printf("Erreur allocation memoire.\n");
                 free_years(years, NB_YEARS);
                 return 1;
             }
@@ -266,12 +387,12 @@ int year_data(FILE* file){
         }
     }
 
-    if(read_status == -1){                                          // erreur de lecture du fichier CSV
+    if(read_status == -1){                                          //erreur de lecture du fichier CSV
         free_years(years, NB_YEARS);
         return 1;
     }
 
-    year_menu(years, NB_YEARS);                                     // permet de consulter une annee, le bonus (1) ou quitter (0)
+    year_menu(years, NB_YEARS);                                     //permet de consulter une annee, le bonus (1) ou quitter (0)
     free_years(years, NB_YEARS);
 
     return 0;
