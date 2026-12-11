@@ -38,28 +38,26 @@ int main(int argc, char* argv[]) {
         FILE* file = open_csv(argv[2]);
         if (file == NULL) return EXIT_FAILURE;
         int heightChange = 0;
-        Noeud* root = crash_data(file, NULL, &heightChange);
+        Node* root = crash_data(file, NULL, &heightChange);
         int status = ferror(file);
         fclose(file);
         if (root == NULL || status) {
             printf("Impossible de charger les donnees CRASH_DATA.\n");
-            libererArbre(root);
+            freeTree(root);
             return EXIT_FAILURE;
         }
-        consulterAccident(root);
-        libererArbre(root);
-        file = open_csv(argv[2]);
-        if (file == NULL) {
-           return EXIT_FAILURE;
-        }
-        status = dead_seat(file);
-        if (ferror(file)) {
-           status = 1;
-        }
+        lookupCrash(root);
+        freeTree(root);
+    } else if (strcmp(argv[1], "DEAD_SEAT") == 0) {
+        printf("\n=== Mode DEAD_SEAT ===\n");
+        FILE* file = open_csv(argv[2]);
+        if (file == NULL) return EXIT_FAILURE;
+        int status = dead_seat(file);
+        if (ferror(file)) status = 1;
         fclose(file);
         if (status != 0) {
-           printf("Erreur pendant le traitement du bonus CRASH_DATA.\n");
-           return EXIT_FAILURE;
+            printf("Erreur pendant le traitement DEAD_SEAT.\n");
+            return EXIT_FAILURE;
         }
     } else {
         printf("Mode non reconnu !\n");
@@ -67,4 +65,3 @@ int main(int argc, char* argv[]) {
     }
     return EXIT_SUCCESS;
 }
-
