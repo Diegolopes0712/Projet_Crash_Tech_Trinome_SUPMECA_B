@@ -22,6 +22,7 @@ make clean
 ## Modes disponibles
 
 **`YEAR_DATA`** : statistiques par année (2005–2024), accidents uniques, gravité des victimes, menu interactif et bonus meilleure/pire année.
+
 **`AGE_DATA`** : statistiques sur l'âge, répartitions (genre, type d'usager) et pyramides des âges.
 **`CRASH_DATA`** : stockage des accidents dans un arbre AVL (véhicules et victimes) et recherche par année et collision_id.
 **`DEAD_SEAT`** : part des décès à la place passager avant (bonus).
