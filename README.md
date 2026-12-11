@@ -4,8 +4,6 @@ Programme en langage C permettant d'analyser les données d'accidents de la rout
 
 ## Compilation
 
-Compiler avec le Makefile :
-
 ```bash
 make
  ```
