@@ -21,10 +21,10 @@ make clean
 
 ## Modes disponibles
 
-**`YEAR_DATA`** : statistiques par anné, accidents uniques, gravité des victimes (+bonus)
-**`AGE_DATA`** : statistiques sur l'âge, répartitions (genre, type d'usager) et pyramides des âges (+bonus)
-**`CRASH_DATA`** : stockage des accidents dans un arbre AVL et recherche par année et collision_id 
-**`DEAD_SEAT`** : part des décès à la place passager avant (bonus)
+* **`YEAR_DATA`** : statistiques par anné, accidents uniques, gravité des victimes (+bonus)
+* **`AGE_DATA`** : statistiques sur l'âge, répartitions (genre, type d'usager) et pyramides des âges (+bonus)
+* **`CRASH_DATA`** : stockage des accidents dans un arbre AVL et recherche par année et collision_id 
+* **`DEAD_SEAT`** : part des décès à la place passager avant (bonus)
 
 ## Architecture du projet
 
