@@ -5,29 +5,30 @@
 #include <stdint.h>
 
 #define START_YEAR 2005
-#define END_YEAR   2024
-#define NB_YEARS   20
+#define END_YEAR 2024
+#define NB_YEARS 20
 
-typedef enum{                               // etat de la victime
+typedef enum{                               //etat de la victime
     UNHURT = 1,
     KILLED = 2,
     SERIOUS = 3,
     LIGHT = 4
 }Severity;
 
-typedef struct Node{                        // noeud de l'ABR stockant les collision_id deja vus sur l'annee
+typedef struct IdNode{                      //noeud avl stockant les collision_id deja vus sur l'annee
     uint64_t collision_id;
-    struct Node* left;
-    struct Node* right;
-}Node;
+    int bf;                                 //facteur d'equilibre
+    struct IdNode* left;
+    struct IdNode* right;
+}IdNode;
 
-typedef struct{                             // regroupe les stats d'une annee
+typedef struct{                             //regroupe les stats d'une annee
     int accidents;
     int unhurt;
     int killed;
     int serious;
     int light;
-    Node* IDseen;                         // racine de l'ABR des collision_id de l'annee
+    IdNode* IDseen;                         //racine de l'AVL des collision_id de l'annee
 }YearData;
 
 void init_years(YearData years[], int nb_years);
