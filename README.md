@@ -37,14 +37,14 @@ make clean
 ├── include/
 │   ├── csv_reader.h
 │   ├── year_data.h
-│   ├── AGE_DATA.h
+│   ├── age_data.h
 │   ├── crash_data.h
 │   └── dead_seat.h
 └── src/
     ├── main.c
     ├── csv_reader.c
     ├── year_data.c
-    ├── AGE_DATA.c
+    ├── age_data.c
     ├── crash_data.c
     └── dead_seat.c
 ```
