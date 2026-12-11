@@ -54,7 +54,7 @@ make clean
 * **`main.c`** : vérification des arguments et lancement du mode choisi
 * **`csv_reader.h` / `csv_reader.c`** : lecture du fichier CSV ligne par ligne et calcul de l'âge
 * **`year_data.h` / `year_data.c`** : statistiques annuelles (2005–2024), gestion des doublons de collision_id et menu
-* **`AGE_DATA.h` / `AGE_DATA.c`** : stats par âge, filtres et pyramides des âges
+* **`age_data.h` / `age_data.c`** : stats par âge, filtres et pyramides des âges
 * **`crash_data.h` / `crash_data.c`** : arbre AVL des accidents, listes chaînées de véhicules/victimes et consultation
 * **`dead_seat.h` / `dead_seat.c`** : calcul lié à la place passager avant
 * **`Makefile`** : compilation et nettoyage
