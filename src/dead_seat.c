@@ -29,7 +29,6 @@ int dead_seat(FILE* file){
         return 1;
     }
 
-    printf("\nPLACE DU MORT :\n");
     if (total_killed == 0) {
         printf("Aucune personne decedee dans le fichier.\n");
         return 0;
