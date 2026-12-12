@@ -1,5 +1,8 @@
-crashTech: main.c AGE_DATA.c AGE_DATA.h year_data.c year_data.h crash_data.c crash_data.h csv_reader.c csv_reader.h dead_seat.c dead_seat.h
-	gcc -Wall -Wextra -o crashTech main.c AGE_DATA.c year_data.c crash_data.c csv_reader.c dead_seat.c -lm
+SRC = src/main.c src/csv_reader.c src/year_data.c src/age_data.c src/crash_data.c src/dead_seat.c
+HDR = include/csv_reader.h include/year_data.h include/age_data.h include/crash_data.h include/dead_seat.h
+
+crashTech: $(SRC) $(HDR)
+	gcc -Wall -Wextra -Iinclude -o crashTech $(SRC) -lm
 
 clean:
 	rm -f crashTech
