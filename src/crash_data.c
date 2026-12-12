@@ -93,7 +93,7 @@ Node* rotateLeft(Node* x){   //rotation a gauche si desiquilibre a droite
     return y;
 }
 
-Node* rotateLeftRight(Node* node){       //double rotation droite si desequilibre a gauche du fils droit
+Node* rotateLeftRight(Node* node){       //double rotation gauche-droite le fils gauche penche a droite
     if(node == NULL || node->left == NULL){
         return node;
     }
@@ -101,7 +101,7 @@ Node* rotateLeftRight(Node* node){       //double rotation droite si desequilibr
     return rotateRight(node);
 }
 
-Node* rotateRightLeft(Node* node){     //double rotation gauche si déséquilibre a droite du fils gauche
+Node* rotateRightLeft(Node* node){     //double rotation droite-gauche le fils droit penche a gauche
     if(node == NULL || node->right == NULL){
         return node;
     }
@@ -334,7 +334,7 @@ void freeTree(Node* node){    // libere recursivement l'arbre AVL et ses donnees
 }
 
 
-Node* crash_data(FILE* file, Node* root, int* h){
+Node* crash_data(FILE* file, Node* root, int* h){      //lit tout les fichiers et range chaque victime dans son accident et son vehicule
     Victim v;
     int status;
     int age;
