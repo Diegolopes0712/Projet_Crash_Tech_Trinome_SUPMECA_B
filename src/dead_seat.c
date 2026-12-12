@@ -2,7 +2,7 @@
 #include "dead_seat.h"
 #include "csv_reader.h"
 
-int dead_seat(FILE* file){
+int dead_seat(FILE* file){       //calcule la part des deces qui occupaient la place passager avant
     Victim current_victim;
     int read_status;
     int total_killed;
