@@ -188,7 +188,7 @@ static IdNode* insert_id_avl(IdNode* node, uint64_t collision_id, int* h, int* i
     return node;
 }
 
-int register_collision(YearData* year_data, uint64_t collision_id){
+int register_collision(YearData* year_data, uint64_t collision_id){      //compte l'accident seulement si il est nouveau
     int h = 0;
     int is_new = 0;
     int error = 0;
@@ -360,7 +360,7 @@ void bonus_year_data(YearData years[], int nb_years){
     }
 }
 
-int year_data(FILE* file){
+int year_data(FILE* file){       //lit le fichier cumule les statistiques par annee puis lance le menu
     YearData years[NB_YEARS];
     Victim a;
     int read_status;
